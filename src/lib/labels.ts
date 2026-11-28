@@ -1,4 +1,4 @@
-import type { etatEvenementType, statutPresenceType } from '../types';
+import type { emailType, etatEvenementType, statutPresenceType, typeEmailType } from '../types';
 
 const STATUTS: { value: statutPresenceType; label: string }[] = [
     { value: 'present', label: 'Présent' },
@@ -25,4 +25,21 @@ function telechargerCsv(filename: string, csv: string) {
     URL.revokeObjectURL(url);
 }
 
-export { STATUTS, labelStatut, ETATS, telechargerCsv };
+const TYPES_EMAIL: Record<typeEmailType, string> = {
+    rappel_sortie: 'Rappel de sortie',
+};
+
+// Au-delà, un e-mail resté « en cours » a vu l'API s'interrompre : son sort est inconnu.
+const DELAI_STATUT_INCONNU_MS = 10 * 60 * 1000;
+
+function statutEmail(
+    email: Pick<emailType, 'statut' | 'createdAt'>,
+    now = new Date(),
+): { label: string; color: 'success' | 'error' | 'default' } {
+    if (email.statut === 'envoye') return { label: 'Envoyé', color: 'success' };
+    if (email.statut === 'echec') return { label: 'Échec', color: 'error' };
+    const ancien = now.getTime() - new Date(email.createdAt).getTime() > DELAI_STATUT_INCONNU_MS;
+    return { label: ancien ? 'Statut inconnu' : 'En cours', color: 'default' };
+}
+
+export { STATUTS, labelStatut, ETATS, telechargerCsv, TYPES_EMAIL, statutEmail };

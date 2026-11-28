@@ -2,6 +2,8 @@ import { ApiError } from "./errors";
 import { tokenStorage } from "./storage";
 import type {
   apercuImportType,
+  emailAdminType,
+  emailCompletType,
   etudiantAdminType,
   etudiantDtoType,
   etudiantUpdateDtoType,
@@ -128,6 +130,10 @@ const api = {
       "POST",
       { csv },
     ),
+
+  // Admin : e-mails envoyés aux étudiants
+  getEmails: () => call<emailAdminType[]>("admin/emails"),
+  getEmail: (id: string) => call<emailCompletType>(`admin/emails/${id}`),
 
   // Admin : événements
   getEvenements: () => call<evenementAdminType[]>("admin/evenements"),

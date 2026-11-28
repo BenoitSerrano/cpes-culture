@@ -146,9 +146,30 @@ type compteursType = {
 type etudiantAdminType = etudiantType &
     compteursType & { parcoursNom: string; parcoursCouleur: string | null; bonusBloque: boolean };
 
+// E-mails envoyés aux étudiants (hors code de connexion), consultables par le prof.
+type typeEmailType = 'rappel_sortie';
+type statutEmailType = 'en_cours' | 'envoye' | 'echec';
+
+type emailType = {
+    id: string;
+    etudiantId: string;
+    sortieId: string | null;
+    type: typeEmailType;
+    destinataire: string;
+    objet: string;
+    statut: statutEmailType;
+    erreur: string | null;
+    createdAt: string;
+};
+
+type emailAdminType = emailType & { etudiantNom: string; etudiantPrenom: string };
+
+type emailCompletType = emailAdminType & { texte: string; html: string };
+
 type ficheEtudiantType = etudiantAdminType & {
     situation: situationType;
     annulations: annulationType[];
+    emails: emailType[];
     inscriptions: (inscriptionEtudiantType & { evenementId: string })[];
 };
 
@@ -269,6 +290,11 @@ type apercuImportType = {
 };
 
 export type {
+    typeEmailType,
+    statutEmailType,
+    emailType,
+    emailAdminType,
+    emailCompletType,
     statutPresenceType,
     raisonRefusType,
     etudiantType,

@@ -580,4 +580,4 @@ function ImportCsv({ onFermer }: { onFermer: () => void }) {
     );
 }
 
-export { Etudiants, Compteurs };
+export { Etudiants, Compteurs, normaliser };

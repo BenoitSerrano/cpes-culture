@@ -14,11 +14,13 @@ import { Sortie } from "./pages/admin/Sortie";
 import { Etudiants } from "./pages/admin/Etudiants";
 import { Etudiant } from "./pages/admin/Etudiant";
 import { Parcours } from "./pages/admin/Parcours";
+import { Emails } from "./pages/admin/Emails";
 
 const LIENS_ADMIN = [
   { to: "/admin", label: "Accueil" },
   { to: "/admin/evenements", label: "Événements" },
   { to: "/admin/etudiants", label: "Étudiants" },
+  { to: "/admin/emails", label: "E-mails" },
 ];
 
 function Router() {
@@ -53,6 +55,7 @@ function Router() {
           <Route path="/admin/etudiants" element={<Etudiants />} />
           <Route path="/admin/etudiants/:etudiantId" element={<Etudiant />} />
           <Route path="/admin/parcours" element={<Parcours />} />
+          <Route path="/admin/emails" element={<Emails />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
       </Layout>

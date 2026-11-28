@@ -6,6 +6,7 @@ import { BadgeBonus, BadgeParcours } from '../../components/BadgeParcours';
 import { Chargement } from '../../components/Chargement';
 import { Confirmation } from '../../components/Confirmation';
 import { Erreur } from '../../components/Erreur';
+import { EmailsEtudiant } from '../../components/Emails';
 import { Annulations, BadgeBonusBloque, DetailFautes } from '../../components/SituationBonus';
 import { StatutChip } from '../../components/StatutChip';
 import { api } from '../../lib/api';
@@ -126,6 +127,8 @@ function Etudiant() {
                     </Stack>
                 </Paper>
             )}
+
+            <EmailsEtudiant emails={e.emails} />
 
             {edition && (
                 <FormulaireEditionEtudiant
