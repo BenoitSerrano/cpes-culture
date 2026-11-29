@@ -27,6 +27,7 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import CheckIcon from '@mui/icons-material/Check';
+import MailOutlineIcon from '@mui/icons-material/MailOutline';
 import PersonAddOutlinedIcon from '@mui/icons-material/PersonAddOutlined';
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined';
 import CloseIcon from '@mui/icons-material/Close';
@@ -40,6 +41,7 @@ import { BadgeBonusBloque } from '../../components/SituationBonus';
 import { Confirmation } from '../../components/Confirmation';
 import { Erreur } from '../../components/Erreur';
 import { api } from '../../lib/api';
+import { urlGmailCollectif } from '../../lib/gmail';
 import { useTri } from '../../lib/tri';
 import { formatJour, getAujourdhui } from '../../lib/format';
 import { useAction } from '../../lib/useAction';
@@ -79,6 +81,8 @@ function Etudiants() {
     const [creation, setCreation] = useState(false);
     const [importOuvert, setImportOuvert] = useState(false);
     const [menuAjout, setMenuAjout] = useState<HTMLElement | null>(null);
+    const [menuEmail, setMenuEmail] = useState<HTMLElement | null>(null);
+    const me = useQuery({ queryKey: ['me'], queryFn: api.getMe });
     const [cotisationAChanger, setCotisationAChanger] = useState<etudiantAdminType>();
 
     const creer = useAction((dto: etudiantDtoType) => api.createEtudiant(dto), {
@@ -126,46 +130,94 @@ function Etudiants() {
         <Stack spacing={3}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
                 <Typography variant="h1">Étudiants</Typography>
-                <Tooltip title="Ajouter des étudiants">
-                    <IconButton
-                        aria-label="Ajouter des étudiants"
+                <Stack direction="row" spacing={1} alignItems="center">
+                    <Button
+                        variant="outlined"
+                        startIcon={<MailOutlineIcon />}
                         aria-haspopup="menu"
-                        onClick={(event) => setMenuAjout(event.currentTarget)}
-                        sx={{ border: 1, borderColor: 'divider' }}
+                        disabled={!etudiants.data}
+                        onClick={(event) => setMenuEmail(event.currentTarget)}
                     >
-                        <AddIcon />
-                    </IconButton>
-                </Tooltip>
-                <Menu
-                    anchorEl={menuAjout}
-                    open={!!menuAjout}
-                    onClose={() => setMenuAjout(null)}
-                    anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                    transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-                >
-                    <MenuItem
-                        onClick={() => {
-                            setMenuAjout(null);
-                            setCreation(true);
-                        }}
+                        Envoyer un e-mail collectif
+                    </Button>
+                    <Menu
+                        anchorEl={menuEmail}
+                        open={!!menuEmail}
+                        onClose={() => setMenuEmail(null)}
+                        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
                     >
-                        <ListItemIcon>
-                            <PersonAddOutlinedIcon fontSize="small" />
-                        </ListItemIcon>
-                        Ajouter un étudiant
-                    </MenuItem>
-                    <MenuItem
-                        onClick={() => {
-                            setMenuAjout(null);
-                            setImportOuvert(true);
-                        }}
+                        {[
+                            { cle: 'tous', libelle: 'Tous les étudiants', id: null as string | null },
+                            ...(parcours.data ?? []).map((p) => ({ cle: p.id, libelle: p.nom, id: p.id })),
+                        ].map((option) => {
+                            const adresses = (etudiants.data ?? [])
+                                .filter((e) => option.id === null || e.parcoursId === option.id)
+                                .map((e) => e.email);
+                            return (
+                                <MenuItem
+                                    key={option.cle}
+                                    disabled={adresses.length === 0}
+                                    onClick={() => {
+                                        setMenuEmail(null);
+                                        // Gmail dans un nouvel onglet, étudiants en Cci.
+                                        window.open(
+                                            urlGmailCollectif({
+                                                cci: adresses,
+                                                objet: 'Programme culturel : ',
+                                                compte: me.data?.email,
+                                            }),
+                                            '_blank',
+                                            'noopener',
+                                        );
+                                    }}
+                                >
+                                    {option.libelle} ({adresses.length})
+                                </MenuItem>
+                            );
+                        })}
+                    </Menu>
+                    <Tooltip title="Ajouter des étudiants">
+                        <IconButton
+                            aria-label="Ajouter des étudiants"
+                            aria-haspopup="menu"
+                            onClick={(event) => setMenuAjout(event.currentTarget)}
+                            sx={{ border: 1, borderColor: 'divider' }}
+                        >
+                            <AddIcon />
+                        </IconButton>
+                    </Tooltip>
+                    <Menu
+                        anchorEl={menuAjout}
+                        open={!!menuAjout}
+                        onClose={() => setMenuAjout(null)}
+                        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
                     >
-                        <ListItemIcon>
-                            <UploadFileOutlinedIcon fontSize="small" />
-                        </ListItemIcon>
-                        Importer un CSV
-                    </MenuItem>
-                </Menu>
+                        <MenuItem
+                            onClick={() => {
+                                setMenuAjout(null);
+                                setCreation(true);
+                            }}
+                        >
+                            <ListItemIcon>
+                                <PersonAddOutlinedIcon fontSize="small" />
+                            </ListItemIcon>
+                            Ajouter un étudiant
+                        </MenuItem>
+                        <MenuItem
+                            onClick={() => {
+                                setMenuAjout(null);
+                                setImportOuvert(true);
+                            }}
+                        >
+                            <ListItemIcon>
+                                <UploadFileOutlinedIcon fontSize="small" />
+                            </ListItemIcon>
+                            Importer un CSV
+                        </MenuItem>
+                    </Menu>
+                </Stack>
             </Box>
 
             <Tabs
