@@ -28,6 +28,11 @@ function telechargerCsv(filename: string, csv: string) {
 const TYPES_EMAIL: Record<typeEmailType, string> = {
     rappel_sortie: 'Rappel de sortie',
     confirmation_inscription: "Confirmation d'inscription",
+    liste_attente: "Liste d'attente",
+    promotion: "Inscription depuis la liste d'attente",
+    ouverture_parcours: 'Ouverture (parcours)',
+    ouverture_autres_parcours: 'Ouverture aux autres parcours',
+    ouverture_bonus: 'Ouverture (bonus)',
 };
 
 // Au-delà, un e-mail resté « en cours » a vu l'API s'interrompre : son sort est inconnu.

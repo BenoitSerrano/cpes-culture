@@ -73,7 +73,13 @@ function Evenement() {
             evenementId,
             !!evenement.data?.progressionParcours?.manquants.length,
           ),
-    { succes: "Évènement ouvert.", onSuccess: () => setOuverture(undefined) },
+    {
+      succes: ({ nbEmails }) =>
+        nbEmails > 0
+          ? `Évènement ouvert. ${nbEmails} e-mail${nbEmails > 1 ? "s" : ""} en cours d'envoi.`
+          : "Évènement ouvert.",
+      onSuccess: () => setOuverture(undefined),
+    },
   );
   const enregistrerSortie = useActionConfirmee(
     ({ id, dto }: { id?: string; dto: sortieDtoType }, confirme) =>

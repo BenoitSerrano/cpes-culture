@@ -144,11 +144,15 @@ const api = {
   updateEvenement: (id: string, dto: Partial<evenementDtoType>) =>
     call<evenementType>(`admin/evenements/${id}`, "PATCH", dto),
   deleteEvenement: (id: string) => call(`admin/evenements/${id}`, "DELETE"),
+  // nbEmails : e-mails envoyés en arrière-plan aux étudiants concernés.
   ouvrir: (id: string) =>
-    call<evenementType>(`admin/evenements/${id}/ouverture`, "POST"),
+    call<evenementType & { nbEmails: number }>(
+      `admin/evenements/${id}/ouverture`,
+      "POST",
+    ),
   // forcer : ouvrir même si des étudiants du parcours ne sont pas encore inscrits.
   ouvrirAutresParcours: (id: string, forcer = false) =>
-    call<evenementType>(
+    call<evenementType & { nbEmails: number }>(
       `admin/evenements/${id}/ouverture-autres-parcours`,
       "POST",
       { forcer },

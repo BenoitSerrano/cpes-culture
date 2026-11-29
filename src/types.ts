@@ -147,7 +147,14 @@ type etudiantAdminType = etudiantType &
     compteursType & { parcoursNom: string; parcoursCouleur: string | null; bonusBloque: boolean };
 
 // E-mails envoyés aux étudiants (hors code de connexion), consultables par le prof.
-type typeEmailType = 'rappel_sortie' | 'confirmation_inscription';
+type typeEmailType =
+    | 'rappel_sortie'
+    | 'confirmation_inscription'
+    | 'liste_attente'
+    | 'promotion'
+    | 'ouverture_parcours'
+    | 'ouverture_autres_parcours'
+    | 'ouverture_bonus';
 type statutEmailType = 'en_cours' | 'envoye' | 'echec';
 
 type emailType = {
