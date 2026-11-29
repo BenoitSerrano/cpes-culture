@@ -8,11 +8,12 @@ function Confirmation(props: {
     libelle: string;
     danger?: boolean;
     enCours?: boolean;
+    maxWidth?: 'xs' | 'sm' | 'md';
     onConfirmer: () => void;
     onAnnuler: () => void;
 }) {
     return (
-        <Dialog open={props.ouvert} onClose={props.onAnnuler} maxWidth="xs" fullWidth>
+        <Dialog open={props.ouvert} onClose={props.onAnnuler} maxWidth={props.maxWidth ?? 'xs'} fullWidth>
             <DialogTitle>{props.titre}</DialogTitle>
             <DialogContent>{props.children}</DialogContent>
             <DialogActions>

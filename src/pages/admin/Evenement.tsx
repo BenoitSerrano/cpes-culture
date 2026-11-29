@@ -21,6 +21,7 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { ApercuOuverture } from "../../components/ApercuOuverture";
 import { BadgeBonus, BadgeParcours } from "../../components/BadgeParcours";
 import { Chargement } from "../../components/Chargement";
 import { Confirmation } from "../../components/Confirmation";
@@ -398,6 +399,7 @@ function Evenement() {
         libelle={manquantsAOuvrir.length > 0 ? "Ouvrir quand même" : "Ouvrir"}
         danger={manquantsAOuvrir.length > 0}
         enCours={ouvrir.isPending}
+        maxWidth="md"
         onAnnuler={() => setOuverture(undefined)}
         onConfirmer={() => ouverture && ouvrir.mutate(ouverture)}
       >
@@ -425,6 +427,11 @@ function Evenement() {
               : `Les étudiants du parcours ${e.parcoursNom} pourront s’inscrire.`}{" "}
           Cette action est irréversible.
         </Typography>
+        {ouverture && (
+          <Box sx={{ mt: 2 }}>
+            <ApercuOuverture evenementId={evenementId} cible={ouverture} />
+          </Box>
+        )}
       </Confirmation>
       <Confirmation
         ouvert={suppression}

@@ -28,8 +28,28 @@ function StatutEmailChip({ email }: { email: Pick<emailType, 'statut' | 'created
     return <Chip size="small" label={label} color={color} variant={color === 'default' ? 'outlined' : 'filled'} />;
 }
 
-// Un e-mail tel que l'étudiant l'a reçu. Le HTML est affiché dans une iframe sandbox (sans
-// script ni navigation) : il ne peut pas agir sur l'application.
+// HTML d'un e-mail dans une iframe sandbox (sans script ni navigation) : il ne peut pas agir sur
+// l'application.
+function ApercuEmail({ html, hauteur = 420 }: { html: string; hauteur?: number }) {
+    return (
+        <Box
+            component="iframe"
+            sandbox=""
+            title="Contenu de l'e-mail"
+            srcDoc={html}
+            sx={{
+                width: '100%',
+                height: hauteur,
+                border: 1,
+                borderColor: 'divider',
+                borderRadius: 1,
+                bgcolor: '#fff',
+            }}
+        />
+    );
+}
+
+// Un e-mail tel que l'étudiant l'a reçu.
 function FenetreEmail({ emailId, onFermer }: { emailId: string; onFermer: () => void }) {
     const email = useQuery({
         queryKey: ['admin', 'email', emailId],
@@ -57,20 +77,7 @@ function FenetreEmail({ emailId, onFermer }: { emailId: string; onFermer: () => 
                             </Box>
                         </Box>
                         {email.data.erreur && <Alert severity="error">{email.data.erreur}</Alert>}
-                        <Box
-                            component="iframe"
-                            sandbox=""
-                            title="Contenu de l'e-mail"
-                            srcDoc={email.data.html}
-                            sx={{
-                                width: '100%',
-                                height: 420,
-                                border: 1,
-                                borderColor: 'divider',
-                                borderRadius: 1,
-                                bgcolor: '#fff',
-                            }}
-                        />
+                        <ApercuEmail html={email.data.html} />
                     </Stack>
                 )}
             </DialogContent>
@@ -144,4 +151,4 @@ function EmailsEtudiant({ emails }: { emails: emailType[] }) {
     );
 }
 
-export { EmailsEtudiant, FenetreEmail, StatutEmailChip };
+export { ApercuEmail, EmailsEtudiant, FenetreEmail, StatutEmailChip };

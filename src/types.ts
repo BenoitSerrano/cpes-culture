@@ -173,6 +173,16 @@ type emailAdminType = emailType & { etudiantNom: string; etudiantPrenom: string 
 
 type emailCompletType = emailAdminType & { texte: string; html: string };
 
+// Confirmation d'une ouverture : destinataires de l'e-mail et modèle générique (sans prénom ni
+// ligne personnalisée). apercu null : plus de date à venir, aucun e-mail ne partira.
+type apercuOuvertureType = {
+    liste: string;
+    destinataires: { id: string; prenom: string; nom: string }[];
+    nbCotisationNonPayee: number;
+    nbBonusBloque: number;
+    apercu: { objet: string; html: string } | null;
+};
+
 type ficheEtudiantType = etudiantAdminType & {
     situation: situationType;
     annulations: annulationType[];
@@ -297,6 +307,7 @@ type apercuImportType = {
 };
 
 export type {
+    apercuOuvertureType,
     typeEmailType,
     statutEmailType,
     emailType,

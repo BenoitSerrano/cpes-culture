@@ -2,6 +2,7 @@ import { ApiError } from "./errors";
 import { tokenStorage } from "./storage";
 import type {
   apercuImportType,
+  apercuOuvertureType,
   emailAdminType,
   emailCompletType,
   etudiantAdminType,
@@ -144,6 +145,10 @@ const api = {
   updateEvenement: (id: string, dto: Partial<evenementDtoType>) =>
     call<evenementType>(`admin/evenements/${id}`, "PATCH", dto),
   deleteEvenement: (id: string) => call(`admin/evenements/${id}`, "DELETE"),
+  getApercuOuverture: (id: string, cible: "parcours" | "autres") =>
+    call<apercuOuvertureType>(
+      `admin/evenements/${id}/apercu-ouverture?cible=${cible}`,
+    ),
   // nbEmails : e-mails envoyés en arrière-plan aux étudiants concernés.
   ouvrir: (id: string) =>
     call<evenementType & { nbEmails: number }>(
