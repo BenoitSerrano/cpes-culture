@@ -8,6 +8,7 @@ import {
     TableCell,
     TableContainer,
     TableHead,
+    MenuItem,
     TableRow,
     TextField,
     Typography,
@@ -22,7 +23,7 @@ import { api } from '../../lib/api';
 import { formatDateCourte } from '../../lib/format';
 import { statutEmail, TYPES_EMAIL } from '../../lib/labels';
 import { useTri } from '../../lib/tri';
-import type { emailAdminType } from '../../types';
+import type { emailAdminType, typeEmailType } from '../../types';
 import { normaliser } from './Etudiants';
 
 const NB_VISIBLES = 50;
@@ -39,15 +40,18 @@ const colonnesTri = {
 function Emails() {
     const emails = useQuery({ queryKey: ['admin', 'emails'], queryFn: api.getEmails });
     const [recherche, setRecherche] = useState('');
+    const [type, setType] = useState<typeEmailType | ''>('');
     const [tout, setTout] = useState(false);
     const [ouvert, setOuvert] = useState<string>();
 
     const filtres = useMemo(() => {
         const r = normaliser(recherche.trim());
         return (emails.data ?? []).filter(
-            (e) => !r || normaliser(`${e.etudiantPrenom} ${e.etudiantNom} ${e.destinataire}`).includes(r),
+            (e) =>
+                (!type || e.type === type) &&
+                (!r || normaliser(`${e.etudiantPrenom} ${e.etudiantNom} ${e.destinataire}`).includes(r)),
         );
-    }, [emails.data, recherche]);
+    }, [emails.data, recherche, type]);
     const tri = useTri(filtres, colonnesTri, { cle: 'date', direction: 'desc' });
 
     if (emails.isPending) return <Chargement />;
@@ -59,10 +63,31 @@ function Emails() {
     return (
         <Stack spacing={3}>
             <Typography variant="h1">E-mails</Typography>
-            <TextField label="Rechercher un étudiant" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+                <TextField
+                    label="Rechercher un étudiant"
+                    value={recherche}
+                    onChange={(e) => setRecherche(e.target.value)}
+                    sx={{ flexGrow: 1 }}
+                />
+                <TextField
+                    select
+                    label="Type"
+                    value={type}
+                    onChange={(e) => setType(e.target.value as typeEmailType | '')}
+                    sx={{ minWidth: 240 }}
+                >
+                    <MenuItem value="">Tous</MenuItem>
+                    {(Object.keys(TYPES_EMAIL) as typeEmailType[]).map((cle) => (
+                        <MenuItem key={cle} value={cle}>
+                            {TYPES_EMAIL[cle]}
+                        </MenuItem>
+                    ))}
+                </TextField>
+            </Stack>
             {tri.lignes.length === 0 ? (
                 <Typography color="text.secondary">
-                    {recherche ? 'Aucun e-mail pour cette recherche.' : 'Aucun e-mail envoyé.'}
+                    {recherche || type ? 'Aucun e-mail pour cette recherche.' : 'Aucun e-mail envoyé.'}
                 </Typography>
             ) : (
                 <TableContainer component={Paper}>
