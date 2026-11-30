@@ -28,8 +28,9 @@ function telechargerCsv(filename: string, csv: string) {
 const TYPES_EMAIL: Record<typeEmailType, string> = {
     rappel_sortie: 'Rappel de sortie',
     confirmation_inscription: "Confirmation d'inscription",
-    liste_attente: "Liste d'attente",
-    promotion: "Inscription depuis la liste d'attente",
+    liste_attente: "Liste d'attente (ancien)",
+    promotion: "Inscription depuis la liste d'attente (ancien)",
+    place_disponible: 'Place disponible',
     ouverture_parcours: 'Ouverture (parcours)',
     ouverture_autres_parcours: 'Ouverture aux autres parcours',
     ouverture_bonus: 'Ouverture (bonus)',

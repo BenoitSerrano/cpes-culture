@@ -88,11 +88,11 @@ function Evenement() {
         ? api.updateSortie(id, dto, confirme)
         : api.createSortie(evenementId, dto, confirme),
     {
-      succes: ({ promus, nbAnnulations }) =>
+      succes: ({ nbAlertes, nbAnnulations }) =>
         [
           "Sortie enregistrée.",
-          promus.length > 0 &&
-            `${promus.join(", ")} ${promus.length > 1 ? "sont inscrits" : "est inscrit"} depuis la liste d'attente.`,
+          nbAlertes > 0 &&
+            `${nbAlertes} étudiant(s) prévenu(s) par e-mail qu'une place s'est libérée.`,
           nbAnnulations > 0 &&
             `${nbAnnulations} place(s) bonus retirée(s) à des étudiants bloqués.`,
         ]
@@ -308,7 +308,7 @@ function Evenement() {
                       )}
                     {sortie.nbEnAttente > 0 && (
                       <Typography variant="caption" color="text.secondary" display="block">
-                        {sortie.nbEnAttente} en liste d'attente
+                        {sortie.nbEnAttente} à prévenir
                       </Typography>
                     )}
                   </TableCell>

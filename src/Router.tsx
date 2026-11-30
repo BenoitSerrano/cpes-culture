@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Chargement } from "./components/Chargement";
 import { Erreur } from "./components/Erreur";
 import { Layout } from "./components/Layout";
 import { api } from "./lib/api";
 import { tokenStorage } from "./lib/storage";
 import { Connexion } from "./pages/Connexion";
+import { Alerte } from "./pages/Alerte";
 import { Sorties } from "./pages/etudiant/Sorties";
 import { AccueilAdmin } from "./pages/admin/AccueilAdmin";
 import { Evenements } from "./pages/admin/Evenements";
@@ -24,12 +25,16 @@ const LIENS_ADMIN = [
 ];
 
 function Router() {
+  const location = useLocation();
+  // Page publique (lien des e-mails « place disponible ») : connecté ou non.
+  const pagePublique = location.pathname === "/alerte";
   const connecte = !!tokenStorage.get();
   const me = useQuery({
     queryKey: ["me"],
     queryFn: api.getMe,
-    enabled: connecte, /* Blocage des bonus et cotisation évoluent. */ refetchInterval: 60_000 });
+    enabled: connecte && !pagePublique, /* Blocage des bonus et cotisation évoluent. */ refetchInterval: 60_000 });
 
+  if (pagePublique) return <Alerte />;
   if (!connecte) {
     return (
       <Routes>

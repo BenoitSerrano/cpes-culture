@@ -78,11 +78,10 @@ type sortieEtudiantType = {
     inscrit: boolean;
     raison: raisonRefusType | null;
     raisonMessage: string | null;
-    // null hors évènements bonus.
-    listeAttente: {
-        nbEnAttente: number;
-        position: number | null;
-        peutRejoindre: boolean;
+    // Alerte de place disponible : null si la date n'est pas complète et sans alerte active.
+    alerte: {
+        active: boolean;
+        peutActiver: boolean;
         raisonMessage: string | null;
     } | null;
 };
@@ -102,7 +101,7 @@ type evenementEtudiantType = typeEvenementType & {
     description: string | null;
     lieu: string | null;
     lieuRendezVous: string | null;
-    engagement: 'inscrit' | 'en_attente' | 'annule' | null;
+    engagement: 'inscrit' | 'annule' | null;
     obligatoire: boolean;
     limiteInscription: string | null;
     sorties: (sortieEtudiantType & { annulation: 'inscription' | 'attente' | null })[];
@@ -152,6 +151,7 @@ type typeEmailType =
     | 'confirmation_inscription'
     | 'liste_attente'
     | 'promotion'
+    | 'place_disponible'
     | 'ouverture_parcours'
     | 'ouverture_autres_parcours'
     | 'ouverture_bonus';
@@ -255,8 +255,7 @@ type sortieDetailType = sortieType & {
         statut: statutPresenceType | null;
     })[];
     candidats: candidatType[];
-    // Vide si la sortie n'est pas une sortie bonus complète.
-    candidatsAttente: candidatType[];
+    // Alertes de place disponible, par date d'activation.
     listeAttente: {
         id: string;
         nom: string;
@@ -264,9 +263,8 @@ type sortieDetailType = sortieType & {
         email: string;
         parcoursNom: string;
         parcoursCouleur: string | null;
-        position: number;
         depuis: string;
-        // Pourquoi il serait sauté à la prochaine promotion (null = éligible).
+        // Pourquoi l'étudiant ne serait pas prévenu si une place se libérait (null = prévenu).
         raisonMessage: string | null;
     }[];
 };

@@ -13,7 +13,7 @@ import {
   Typography,
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import HourglassTopIcon from "@mui/icons-material/HourglassTop";
+import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { BadgeEvenement, BadgeParcours } from "../../components/BadgeParcours";
@@ -39,7 +39,7 @@ type etudiantMeType = Extract<meType, { role: "etudiant" }>;
 type cibleType = {
   evenement: evenementEtudiantType;
   sortie: sortieEtudiantType;
-  mode: "inscription" | "attente";
+  mode: "inscription" | "alerte";
 };
 
 // Places restantes rafraîchies en continu.
@@ -47,10 +47,6 @@ const RAFRAICHISSEMENT_MS = 10_000;
 
 // Le prof qui voit l'application comme un étudiant ne peut pas agir à sa place.
 const LECTURE_SEULE = tokenStorage.estEnImpersonation();
-
-function ordinal(n: number) {
-  return n === 1 ? "1ʳᵉ" : `${n}ᵉ`;
-}
 
 function Sorties({ me }: { me: etudiantMeType }) {
   const sorties = useQuery({
@@ -61,9 +57,9 @@ function Sorties({ me }: { me: etudiantMeType }) {
   const [cible, setCible] = useState<cibleType>();
   const [aQuitter, setAQuitter] = useState<cibleType>();
   const quitter = useAction(
-    (sortieId: string) => api.quitterListeAttente(sortieId),
+    (sortieId: string) => api.desactiverAlerte(sortieId),
     {
-      succes: "Vous avez quitté la liste d'attente.",
+      succes: "Alerte désactivée.",
       onSuccess: () => setAQuitter(undefined),
     },
   );
@@ -85,7 +81,7 @@ function Sorties({ me }: { me: etudiantMeType }) {
           compense={evenement.horsParcours && me.etudiant.bonus.bloque}
           onAction={(sortie, mode) => setCible({ evenement, sortie, mode })}
           onQuitter={(sortie) =>
-            setAQuitter({ evenement, sortie, mode: "attente" })
+            setAQuitter({ evenement, sortie, mode: "alerte" })
           }
         />
       ))}
@@ -142,7 +138,7 @@ function Sorties({ me }: { me: etudiantMeType }) {
       )}
       <Confirmation
         ouvert={!!aQuitter}
-        titre="Quitter la liste d'attente ?"
+        titre="Ne plus être alerté·e ?"
         libelle="Quitter"
         danger
         enCours={quitter.isPending}
@@ -158,24 +154,17 @@ function Sorties({ me }: { me: etudiantMeType }) {
   );
 }
 
-// Confirmation puis écran de succès, pour une inscription ou une entrée en liste d'attente.
+// Confirmation puis écran de succès, pour une inscription ou une alerte de place disponible.
 function DialogInscription(props: { cible: cibleType; onFermer: () => void }) {
   const { evenement, sortie, mode } = props.cible;
-  const [position, setPosition] = useState<number>();
   const [reussi, setReussi] = useState(false);
   const action = useAction(
     () =>
       mode === "inscription"
-        ? api.sInscrire(sortie.id).then(() => undefined)
-        : api.rejoindreListeAttente(sortie.id).then((r) => r.position),
-    {
-      onSuccess: (resultat) => {
-        setPosition(resultat);
-        setReussi(true);
-      },
-    },
+        ? api.sInscrire(sortie.id)
+        : api.activerAlerte(sortie.id),
+    { onSuccess: () => setReussi(true) },
   );
-  const positionPrevue = (sortie.listeAttente?.nbEnAttente ?? 0) + 1;
 
   const details = (
     <Box>
@@ -202,18 +191,18 @@ function DialogInscription(props: { cible: cibleType; onFermer: () => void }) {
             {mode === "inscription" ? (
               <CheckCircleIcon sx={{ fontSize: 64, color: "#16A34A" }} />
             ) : (
-              <HourglassTopIcon sx={{ fontSize: 64, color: "#CA8A04" }} />
+              <NotificationsActiveIcon sx={{ fontSize: 64, color: "#CA8A04" }} />
             )}
             <Typography variant="h2">
               {mode === "inscription"
                 ? "Vous êtes inscrit !"
-                : `Vous êtes ${ordinal(position ?? positionPrevue)} sur la liste d'attente`}
+                : "Alerte activée"}
             </Typography>
             {details}
-            {mode === "attente" && (
+            {mode === "alerte" && (
               <Typography variant="body2" color="text.secondary">
-                Si une place se libère, vous serez inscrit automatiquement. Suivez
-                votre position dans « Mes sorties ».
+                Vous recevrez un e-mail si une place se libère. Vous ne serez pas
+                inscrit automatiquement : premier arrivé, premier servi.
               </Typography>
             )}
           </Stack>
@@ -232,7 +221,7 @@ function DialogInscription(props: { cible: cibleType; onFermer: () => void }) {
       <DialogTitle>
         {mode === "inscription"
           ? "Confirmer l'inscription ?"
-          : "Rejoindre la liste d'attente ?"}
+          : "Être prévenu si une place se libère ?"}
       </DialogTitle>
       <DialogContent>
         <Stack spacing={2}>
@@ -245,9 +234,8 @@ function DialogInscription(props: { cible: cibleType; onFermer: () => void }) {
             </Alert>
           ) : (
             <Alert severity="info">
-              La sortie est complète. Vous serez {ordinal(positionPrevue)} sur la
-              liste d'attente et inscrit automatiquement si une place se libère :
-              vous ne pourrez alors plus vous désinscrire vous-même.
+              La sortie est complète. Si une place se libère, vous recevrez un
+              e-mail et pourrez vous inscrire : premier arrivé, premier servi.
             </Alert>
           )}
         </Stack>
@@ -278,7 +266,7 @@ function CarteEvenement(props: {
   const { evenement } = props;
   const annule = evenement.engagement === "annule";
   const engage =
-    evenement.engagement === "inscrit" || evenement.engagement === "en_attente";
+    evenement.engagement === "inscrit";
   return (
     <Paper sx={{ p: 3, ...(annule && { bgcolor: "#f4f4f5" }) }}>
       <Stack spacing={2}>
@@ -359,61 +347,57 @@ function LigneSortie(props: {
   onQuitter: () => void;
 }) {
   const { sortie } = props;
-  const attente = sortie.listeAttente;
-  // Sortie complète d'un évènement bonus : on propose la liste d'attente.
-  const proposerAttente =
-    !sortie.inscrit && sortie.raison === "complet" && attente !== null;
+  const alerte = sortie.alerte;
+  // Badge et désactivation, affichés sous le bouton d'inscription ou d'alerte.
+  const alerteActive = alerte?.active && (
+    <Box sx={{ mt: 0.75 }}>
+      <Chip
+        icon={<NotificationsActiveIcon />}
+        label="Alerte activée"
+        sx={{ bgcolor: "#FEF3C7" }}
+      />
+      <Box>
+        <Button
+          size="small"
+          color="inherit"
+          sx={{ color: "text.secondary", mt: 0.5 }}
+          disabled={LECTURE_SEULE}
+          onClick={props.onQuitter}
+        >
+          Ne plus être alerté·e
+        </Button>
+      </Box>
+    </Box>
+  );
 
   let action;
   if (sortie.annulation) {
     action = (
       <Typography variant="body2" color="error.main">
-        {sortie.annulation === "inscription"
-          ? "Annulée"
-          : "Retiré de la liste d'attente"}{" "}
-        : accès aux bonus bloqué
+        Annulée : accès aux bonus bloqué
       </Typography>
     );
   } else if (sortie.inscrit) {
     action = <Chip label="Inscrit" color="success" />;
-  } else if (attente?.position) {
+  } else if (alerte?.active && sortie.raison === "complet") {
     action = (
       <Box sx={{ textAlign: { sm: "right" } }}>
-        <Chip
-          icon={<HourglassTopIcon />}
-          label={`Liste d'attente : ${ordinal(attente.position)} sur ${attente.nbEnAttente}`}
-          sx={{ bgcolor: "#FEF3C7" }}
-        />
-        <Box>
-          <Button
-            size="small"
-            color="inherit"
-            sx={{ color: "text.secondary", mt: 0.5 }}
-            disabled={LECTURE_SEULE}
-            onClick={props.onQuitter}
-          >
-            Quitter la liste
-          </Button>
-        </Box>
+        <Precision>Complet</Precision>
+        {alerteActive}
       </Box>
     );
-  } else if (proposerAttente) {
+  } else if (alerte && sortie.raison === "complet") {
     action = (
       <Box sx={{ textAlign: { sm: "right" }, maxWidth: { sm: 280 } }}>
         <Button
           variant="outlined"
-          startIcon={<HourglassTopIcon />}
-          disabled={!attente.peutRejoindre || LECTURE_SEULE}
-          onClick={() => props.onAction("attente")}
+          startIcon={<NotificationsActiveIcon />}
+          disabled={!alerte.peutActiver || LECTURE_SEULE}
+          onClick={() => props.onAction("alerte")}
         >
-          Rejoindre la liste d'attente
+          Me prévenir si une place se libère
         </Button>
-        <Precision>
-          {attente.raisonMessage ??
-            (attente.nbEnAttente > 0
-              ? `Complet · ${attente.nbEnAttente} personne(s) en attente`
-              : "Complet · personne en attente")}
-        </Precision>
+        <Precision>{alerte.raisonMessage ?? "Complet"}</Precision>
       </Box>
     );
   } else {
@@ -430,6 +414,7 @@ function LigneSortie(props: {
           <Precision>Inscription possible pour l'étudiant (lecture seule).</Precision>
         )}
         {sortie.raisonMessage && <Precision>{sortie.raisonMessage}</Precision>}
+        {alerteActive}
       </Box>
     );
   }

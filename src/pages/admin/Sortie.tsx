@@ -42,11 +42,9 @@ import type { sortieDetailType, statutPresenceType } from '../../types';
 
 type inscritType = sortieDetailType['inscrits'][number];
 
-// Message ajouté quand la liste d'attente a avancé.
-const messagePromus = (promus: string[]) =>
-    promus.length === 0
-        ? ''
-        : ` ${promus.join(', ')} ${promus.length > 1 ? 'sont inscrits' : 'est inscrit'} depuis la liste d'attente.`;
+// Message ajouté quand une place libérée déclenche les alertes.
+const messageAlertes = (n: number) =>
+    n === 0 ? '' : ` ${n} étudiant(s) prévenu(s) par e-mail qu'une place s'est libérée.`;
 
 // Message ajouté quand des étudiants bloqués ont perdu des bonus.
 const messageAnnulations = (n: number) =>
@@ -69,21 +67,17 @@ function Sortie() {
     const inscrire = useAction((etudiantId: string) => api.inscrire(sortieId, etudiantId), {
         succes: 'Étudiant inscrit.',
     });
-    const mettreEnAttente = useAction((etudiantId: string) => api.ajouterEnListeAttente(sortieId, etudiantId), {
-        succes: ({ position }) =>
-            `Étudiant ajouté à la liste d'attente (${position === 1 ? '1ʳᵉ' : `${position}ᵉ`} place).`,
-    });
     const desinscrire = useActionConfirmee(
         (etudiantId: string, confirme) => api.desinscrire(sortieId, etudiantId, confirme),
         {
-            succes: ({ promus, nbAnnulations }) =>
-                `Étudiant désinscrit.${messagePromus(promus)}${messageAnnulations(nbAnnulations)}`,
+            succes: ({ nbAlertes, nbAnnulations }) =>
+                `Étudiant désinscrit.${messageAlertes(nbAlertes)}${messageAnnulations(nbAnnulations)}`,
             onSuccess: () => setADesinscrire(undefined),
         },
     );
     const [aRetirer, setARetirer] = useState<sortieDetailType['listeAttente'][number]>();
-    const retirer = useAction((etudiantId: string) => api.retirerDeListeAttente(sortieId, etudiantId), {
-        succes: "Étudiant retiré de la liste d'attente.",
+    const retirer = useAction((etudiantId: string) => api.retirerAlerte(sortieId, etudiantId), {
+        succes: 'Alerte retirée.',
         onSuccess: () => setARetirer(undefined),
     });
 
@@ -244,87 +238,71 @@ function Sortie() {
                 </TableContainer>
             )}
 
-            {s.evenement.bonus && (
-                <Stack spacing={1}>
-                    <Typography variant="h2">Liste d'attente</Typography>
-                    {s.inscrits.length >= s.places ? (
-                        <ChampEtudiant
-                            candidats={s.candidatsAttente}
-                            libelle="Ajouter à la liste d'attente"
-                            bouton="Ajouter"
-                            discret
-                            enCours={mettreEnAttente.isPending}
-                            onValider={(id, onSuccess) => mettreEnAttente.mutate(id, { onSuccess })}
-                        />
-                    ) : (
+            <Stack spacing={1}>
+                <Typography variant="h2">
+                    À prévenir{s.listeAttente.length > 0 && ` (${s.listeAttente.length})`}
+                </Typography>
+                {s.listeAttente.length === 0 ? (
+                    <Typography color="text.secondary">Aucune alerte de place disponible.</Typography>
+                ) : (
+                    <>
                         <Typography variant="body2" color="text.secondary">
-                            Il reste des places : on ne peut ajouter personne à la liste d'attente.
+                            Quand une place se libère sur la sortie complète, ces étudiants reçoivent un
+                            e-mail et peuvent s'inscrire : premier arrivé, premier servi.
                         </Typography>
-                    )}
-                    {s.listeAttente.length === 0 ? (
-                        <Typography color="text.secondary">Personne en attente.</Typography>
-                    ) : (
-                        <>
-                            <Typography variant="body2" color="text.secondary">
-                                Quand une place se libère (désinscription ou places ajoutées), le premier
-                                étudiant qui remplit encore les règles est inscrit automatiquement.
-                            </Typography>
-                            <TableContainer component={Paper}>
-                                <Table size="small">
-                                    <TableHead>
-                                        <TableRow>
-                                            <TableCell>#</TableCell>
-                                            <TableCell>Prénom</TableCell>
-                                            <TableCell>Nom</TableCell>
-                                            <TableCell>Parcours</TableCell>
-                                            <TableCell>En attente depuis</TableCell>
-                                            <TableCell align="right" />
+                        <TableContainer component={Paper}>
+                            <Table size="small">
+                                <TableHead>
+                                    <TableRow>
+                                        <TableCell>Prénom</TableCell>
+                                        <TableCell>Nom</TableCell>
+                                        <TableCell>Parcours</TableCell>
+                                        <TableCell>Alerte depuis</TableCell>
+                                        <TableCell align="right" />
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody>
+                                    {s.listeAttente.map((alerte) => (
+                                        <TableRow key={alerte.id}>
+                                            <TableCell>
+                                                <Link to={`/admin/etudiants/${alerte.id}`}>{alerte.prenom}</Link>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Link to={`/admin/etudiants/${alerte.id}`}>{alerte.nom}</Link>
+                                                {alerte.raisonMessage && (
+                                                    <Typography variant="caption" color="warning.main" display="block">
+                                                        Ne sera pas prévenu·e : {alerte.raisonMessage}
+                                                    </Typography>
+                                                )}
+                                            </TableCell>
+                                            <TableCell>
+                                                <BadgeParcours nom={alerte.parcoursNom} couleur={alerte.parcoursCouleur} />
+                                            </TableCell>
+                                            <TableCell>{formatDateCourte(alerte.depuis)}</TableCell>
+                                            <TableCell align="right">
+                                                <Tooltip title="Retirer l'alerte">
+                                                    <IconButton
+                                                        size="small"
+                                                        color="error"
+                                                        aria-label={`Retirer l'alerte de ${alerte.prenom} ${alerte.nom}`}
+                                                        onClick={() => setARetirer(alerte)}
+                                                    >
+                                                        <PersonRemoveOutlinedIcon fontSize="small" />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            </TableCell>
                                         </TableRow>
-                                    </TableHead>
-                                    <TableBody>
-                                        {s.listeAttente.map((attente) => (
-                                            <TableRow key={attente.id}>
-                                                <TableCell>{attente.position}</TableCell>
-                                                <TableCell>
-                                                    <Link to={`/admin/etudiants/${attente.id}`}>{attente.prenom}</Link>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <Link to={`/admin/etudiants/${attente.id}`}>{attente.nom}</Link>
-                                                    {attente.raisonMessage && (
-                                                        <Typography variant="caption" color="warning.main" display="block">
-                                                            Sera sauté : {attente.raisonMessage}
-                                                        </Typography>
-                                                    )}
-                                                </TableCell>
-                                                <TableCell>
-                                                    <BadgeParcours nom={attente.parcoursNom} couleur={attente.parcoursCouleur} />
-                                                </TableCell>
-                                                <TableCell>{formatDateCourte(attente.depuis)}</TableCell>
-                                                <TableCell align="right">
-                                                    <Tooltip title="Retirer de la liste d'attente">
-                                                        <IconButton
-                                                            size="small"
-                                                            color="error"
-                                                            aria-label={`Retirer ${attente.prenom} ${attente.nom} de la liste d'attente`}
-                                                            onClick={() => setARetirer(attente)}
-                                                        >
-                                                            <PersonRemoveOutlinedIcon fontSize="small" />
-                                                        </IconButton>
-                                                    </Tooltip>
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </TableContainer>
-                        </>
-                    )}
-                </Stack>
-            )}
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                    </>
+                )}
+            </Stack>
 
             <Confirmation
                 ouvert={!!aRetirer}
-                titre="Retirer de la liste d'attente ?"
+                titre="Retirer cette alerte ?"
                 libelle="Retirer"
                 danger
                 enCours={retirer.isPending}
@@ -332,7 +310,7 @@ function Sortie() {
                 onConfirmer={() => aRetirer && retirer.mutate(aRetirer.id)}
             >
                 <Typography>
-                    {aRetirer?.prenom} {aRetirer?.nom} perdra sa place ({aRetirer?.position}ᵉ) dans la file.
+                    {aRetirer?.prenom} {aRetirer?.nom} ne sera plus prévenu·e si une place se libère.
                 </Typography>
             </Confirmation>
             <Confirmation

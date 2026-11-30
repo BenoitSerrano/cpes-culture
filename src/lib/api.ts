@@ -75,15 +75,23 @@ type evenementDtoType = {
 };
 type sortieDtoType = { debut: string; places: number };
 
-// Conséquences d'une action du prof : étudiants promus depuis la liste d'attente, et bonus retirés
-// à des étudiants bloqués.
-type effetsType = { promus: string[]; nbAnnulations: number };
+// Conséquences d'une action du prof : étudiants prévenus qu'une place s'est libérée (alertes), et
+// bonus retirés à des étudiants bloqués.
+type effetsType = { nbAlertes: number; nbAnnulations: number };
 
 // Le prof a accepté les pertes de bonus que son action entraîne (sinon l'API répond 409 avec la
 // liste : cf. useActionConfirmee).
 const q = (confirme: boolean) => (confirme ? "?confirme=1" : "");
 
 const api = {
+  // Désabonnement d'une alerte par le lien de l'e-mail (sans connexion).
+  decrireAlerte: (jeton: string) =>
+    call<{ evenementNom: string; debut: string; active: boolean }>(
+      `alertes/desabonnement?jeton=${encodeURIComponent(jeton)}`,
+    ),
+  desabonnerAlerte: (jeton: string) =>
+    call<{ ok: true }>("alertes/desabonnement", "POST", { jeton }),
+
   // Authentification
   demanderCode: (email: string) =>
     call<{ ok: true }>("auth/code", "POST", { email }),
@@ -98,9 +106,9 @@ const api = {
   getMesSorties: () => call<pageSortiesType>("moi/sorties"),
   sInscrire: (sortieId: string) =>
     call<{ ok: true }>(`moi/sorties/${sortieId}/inscription`, "POST"),
-  rejoindreListeAttente: (sortieId: string) =>
-    call<{ position: number }>(`moi/sorties/${sortieId}/liste-attente`, "POST"),
-  quitterListeAttente: (sortieId: string) =>
+  activerAlerte: (sortieId: string) =>
+    call<{ ok: true }>(`moi/sorties/${sortieId}/liste-attente`, "POST"),
+  desactiverAlerte: (sortieId: string) =>
     call<{ ok: true }>(`moi/sorties/${sortieId}/liste-attente/quitter`, "POST"),
 
   // Admin : parcours
@@ -171,7 +179,6 @@ const api = {
       dto,
     ),
   getSortie: (id: string) => call<sortieDetailType>(`admin/sorties/${id}`),
-  // promus : étudiants inscrits automatiquement depuis la liste d'attente.
   updateSortie: (id: string, dto: Partial<sortieDtoType>, confirme = false) =>
     call<sortieType & effetsType>(
       `admin/sorties/${id}${q(confirme)}`,
@@ -192,12 +199,7 @@ const api = {
       `admin/sorties/${sortieId}/inscriptions/${etudiantId}${q(confirme)}`,
       "DELETE",
     ),
-  ajouterEnListeAttente: (sortieId: string, etudiantId: string) =>
-    call<{ position: number }>(
-      `admin/sorties/${sortieId}/liste-attente/${etudiantId}`,
-      "POST",
-    ),
-  retirerDeListeAttente: (sortieId: string, etudiantId: string) =>
+  retirerAlerte: (sortieId: string, etudiantId: string) =>
     call(`admin/sorties/${sortieId}/liste-attente/${etudiantId}`, "DELETE"),
   pointer: (
     sortieId: string,
