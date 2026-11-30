@@ -58,12 +58,12 @@ function Evenement() {
   const modifier = useAction(
     (dto: Partial<evenementDtoType>) => api.updateEvenement(evenementId, dto),
     {
-      succes: "Évènement modifié.",
+      succes: "Événement modifié.",
       onSuccess: () => setEdition(false),
     },
   );
   const supprimer = useAction(() => api.deleteEvenement(evenementId), {
-    succes: "Évènement supprimé.",
+    succes: "Événement supprimé.",
     onSuccess: () => navigate("/admin/evenements"),
   });
   const ouvrir = useAction(
@@ -77,8 +77,8 @@ function Evenement() {
     {
       succes: ({ nbEmails }) =>
         nbEmails > 0
-          ? `Évènement ouvert. ${nbEmails} e-mail${nbEmails > 1 ? "s" : ""} en cours d'envoi.`
-          : "Évènement ouvert.",
+          ? `Événement ouvert. ${nbEmails} e-mail${nbEmails > 1 ? "s" : ""} en cours d'envoi.`
+          : "Événement ouvert.",
       onSuccess: () => setOuverture(undefined),
     },
   );
@@ -125,7 +125,7 @@ function Evenement() {
   // Étudiants du parcours pas encore inscrits, rappelés dans la confirmation d'ouverture.
   const manquantsAOuvrir =
     ouverture === "autres" ? (progression?.manquants ?? []) : [];
-  // Possible même pour un évènement passé (inscriptions a posteriori par le prof).
+  // Possible même pour un événement passé (inscriptions a posteriori par le prof).
   const peutOuvrirAutres =
     !e.bonus && e.dateOuverture !== null && e.ouvertAutresParcoursLe === null;
 
@@ -206,7 +206,7 @@ function Evenement() {
       </Stack>
       {e.dateOuverture === null && e.sorties.length === 0 && (
         <Alert severity="info">
-          Ajoutez au moins une sortie pour pouvoir ouvrir l'évènement.
+          Ajoutez au moins une sortie pour pouvoir ouvrir l'événement.
         </Alert>
       )}
 
@@ -307,7 +307,11 @@ function Evenement() {
                         </Typography>
                       )}
                     {sortie.nbEnAttente > 0 && (
-                      <Typography variant="caption" color="text.secondary" display="block">
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        display="block"
+                      >
                         {sortie.nbEnAttente} à prévenir
                       </Typography>
                     )}
@@ -348,7 +352,7 @@ function Evenement() {
 
       {edition && (
         <FormulaireEvenement
-          titre="Modifier l'évènement"
+          titre="Modifier l'événement"
           initial={{
             nom: e.nom,
             institution: e.institution,
@@ -435,14 +439,14 @@ function Evenement() {
       </Confirmation>
       <Confirmation
         ouvert={suppression}
-        titre="Supprimer l'évènement ?"
+        titre="Supprimer l'événement ?"
         libelle="Supprimer"
         danger
         enCours={supprimer.isPending}
         onAnnuler={() => setSuppression(false)}
         onConfirmer={() => supprimer.mutate(undefined)}
       >
-        <Typography>L'évènement et ses sorties seront supprimés.</Typography>
+        <Typography>L'événement et ses sorties seront supprimés.</Typography>
       </Confirmation>
       <Confirmation
         ouvert={!!sortieSupprimee}

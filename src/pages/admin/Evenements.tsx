@@ -36,11 +36,13 @@ function Evenements() {
     queryFn: api.getEvenements,
   });
   const [creation, setCreation] = useState(false);
-  // Évènements passés toujours masqués à l'arrivée sur la page.
+  // Événements passés toujours masqués à l'arrivée sur la page.
   const [voirPasses, setVoirPasses] = useState(false);
-  const nbPasses = (evenements.data ?? []).filter((e) => e.etat === "passe").length;
+  const nbPasses = (evenements.data ?? []).filter(
+    (e) => e.etat === "passe",
+  ).length;
   const creer = useAction((dto: evenementDtoType) => api.createEvenement(dto), {
-    succes: "Évènement créé. Ajoutez ses sorties avant de l’ouvrir.",
+    succes: "Événement créé. Ajoutez ses sorties avant de l’ouvrir.",
     onSuccess: (evenement) => navigate(`/admin/evenements/${evenement.id}`),
   });
 
@@ -67,7 +69,7 @@ function Evenements() {
           </Button>
         </Box>
         <Button variant="contained" onClick={() => setCreation(true)}>
-          Nouvel évènement
+          Nouvel événement
         </Button>
       </Box>
 
@@ -75,19 +77,21 @@ function Evenements() {
       {evenements.isError && <Erreur error={evenements.error} />}
       {evenements.data?.length === 0 && (
         <Typography color="text.secondary">
-          Aucun évènement pour le moment.
+          Aucun événement pour le moment.
         </Typography>
       )}
-      {ORDRE_ETATS.filter((etat) => etat !== "passe" || voirPasses).map((etat) => {
-        const liste = (evenements.data ?? []).filter((e) => e.etat === etat);
-        if (liste.length === 0) return null;
-        return (
-          <Stack spacing={1} key={etat}>
-            <Typography variant="h2">{ETATS[etat]}</Typography>
-            <TableauEvenements liste={liste} />
-          </Stack>
-        );
-      })}
+      {ORDRE_ETATS.filter((etat) => etat !== "passe" || voirPasses).map(
+        (etat) => {
+          const liste = (evenements.data ?? []).filter((e) => e.etat === etat);
+          if (liste.length === 0) return null;
+          return (
+            <Stack spacing={1} key={etat}>
+              <Typography variant="h2">{ETATS[etat]}</Typography>
+              <TableauEvenements liste={liste} />
+            </Stack>
+          );
+        },
+      )}
 
       {nbPasses > 0 && (
         <Box>
@@ -97,15 +101,15 @@ function Evenements() {
             onClick={() => setVoirPasses(!voirPasses)}
           >
             {voirPasses
-              ? "Masquer les évènements passés"
-              : `Voir les évènements passés (${nbPasses})`}
+              ? "Masquer les événements passés"
+              : `Voir les événements passés (${nbPasses})`}
           </Button>
         </Box>
       )}
 
       {creation && (
         <FormulaireEvenement
-          titre="Nouvel évènement"
+          titre="Nouvel événement"
           enCours={creer.isPending}
           onFermer={() => setCreation(false)}
           onValider={(dto) => creer.mutate(dto)}
@@ -129,7 +133,7 @@ function TableauEvenements({ liste }: { liste: evenementAdminType[] }) {
       <Table size="small">
         <TableHead>
           <TableRow>
-            {tri.enTete("evenement", "Évènement")}
+            {tri.enTete("evenement", "Événement")}
             {tri.enTete("parcours", "Parcours")}
             {tri.enTete("sorties", "Sorties")}
             {tri.enTete("dates", "Dates")}

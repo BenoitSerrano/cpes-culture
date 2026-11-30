@@ -186,7 +186,7 @@ function Parcours() {
                         sx={{ mt: 0.5 }}
                       >
                         {p.nbEtudiants} étudiant(s) · {p.nbEvenements}{" "}
-                        évènement(s)
+                        événement(s)
                       </Typography>
                     </Box>
                     <Tooltip title="Modifier">
