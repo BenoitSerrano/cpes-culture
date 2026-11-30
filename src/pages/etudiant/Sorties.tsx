@@ -234,7 +234,7 @@ function DialogInscription(props: { cible: cibleType; onFermer: () => void }) {
             </Alert>
           ) : (
             <Alert severity="info">
-              La sortie est complète. Si une place se libère, vous recevrez un
+              Ce créneau est complet. Si une place se libère, vous recevrez un
               e-mail et pourrez vous inscrire : premier arrivé, premier servi.
             </Alert>
           )}

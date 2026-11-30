@@ -13,11 +13,11 @@ function AccueilAdmin() {
     return (
         <Stack spacing={3}>
             <Typography variant="h1">Accueil</Typography>
-            <Typography variant="h2">Sorties à pointer</Typography>
+            <Typography variant="h2">Créneaux à pointer</Typography>
             {aPointer.isPending && <Chargement />}
             {aPointer.isError && <Erreur error={aPointer.error} />}
             {aPointer.data?.length === 0 && (
-                <Typography color="text.secondary">Toutes les sorties passées sont pointées.</Typography>
+                <Typography color="text.secondary">Tous les créneaux passés sont pointés.</Typography>
             )}
             {!!aPointer.data?.length && (
                 <Paper>

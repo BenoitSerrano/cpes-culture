@@ -144,7 +144,7 @@ function FormulaireEvenement(props: {
         helperText={
           lieuInvalide
             ? "Collez un lien Google Maps (bouton « Partager » dans Google Maps)."
-            : "Commun à toutes les sorties de l'événement."
+            : "Commun à tous les créneaux de l'événement."
         }
         onChange={(e) => setDto({ ...dto, lieu: e.target.value })}
       />

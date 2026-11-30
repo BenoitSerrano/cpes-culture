@@ -42,7 +42,7 @@ function Evenements() {
     (e) => e.etat === "passe",
   ).length;
   const creer = useAction((dto: evenementDtoType) => api.createEvenement(dto), {
-    succes: "Événement créé. Ajoutez ses sorties avant de l’ouvrir.",
+    succes: "Événement créé. Ajoutez ses créneaux avant de l’ouvrir.",
     onSuccess: (evenement) => navigate(`/admin/evenements/${evenement.id}`),
   });
 
@@ -135,7 +135,7 @@ function TableauEvenements({ liste }: { liste: evenementAdminType[] }) {
           <TableRow>
             {tri.enTete("evenement", "Événement")}
             {tri.enTete("parcours", "Parcours")}
-            {tri.enTete("sorties", "Sorties")}
+            {tri.enTete("sorties", "Créneaux")}
             {tri.enTete("dates", "Dates")}
           </TableRow>
         </TableHead>

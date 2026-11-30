@@ -154,7 +154,7 @@ function Sortie() {
                 onValider={(id, onSuccess) => inscrire.mutate(id, { onSuccess })}
             />
             {!s.pointable && s.inscrits.length > 0 && (
-                <Alert severity="info">Le pointage sera possible à partir du jour de la sortie.</Alert>
+                <Alert severity="info">Le pointage sera possible à partir du jour du créneau.</Alert>
             )}
             {s.inscrits.length === 0 ? (
                 <Typography color="text.secondary">Aucun inscrit.</Typography>
@@ -219,7 +219,7 @@ function Sortie() {
                 ) : (
                     <>
                         <Typography variant="body2" color="text.secondary">
-                            Quand une place se libère sur la sortie complète, ces étudiants reçoivent un
+                            Quand une place se libère sur ce créneau complet, ces étudiants reçoivent un
                             e-mail et peuvent s'inscrire : premier arrivé, premier servi.
                         </Typography>
                         <TableContainer component={Paper}>
@@ -295,7 +295,7 @@ function Sortie() {
                 onConfirmer={() => aDesinscrire && desinscrire.mutate(aDesinscrire.id)}
             >
                 <Typography>
-                    {aDesinscrire?.prenom} {aDesinscrire?.nom} sera retiré de cette sortie et sa place libérée.
+                    {aDesinscrire?.prenom} {aDesinscrire?.nom} sera retiré de ce créneau et sa place libérée.
                 </Typography>
             </Confirmation>
             {pointer.dialogue}

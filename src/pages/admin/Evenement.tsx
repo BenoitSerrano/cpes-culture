@@ -90,7 +90,7 @@ function Evenement() {
     {
       succes: ({ nbAlertes, nbAnnulations }) =>
         [
-          "Sortie enregistrée.",
+          "Créneau enregistré.",
           nbAlertes > 0 &&
             `${nbAlertes} étudiant(s) prévenu(s) par e-mail qu'une place s'est libérée.`,
           nbAnnulations > 0 &&
@@ -104,7 +104,7 @@ function Evenement() {
   const supprimerSortie = useActionConfirmee(
     (id: string, confirme) => api.deleteSortie(id, confirme),
     {
-      succes: "Sortie supprimée.",
+      succes: "Créneau supprimé.",
       onSuccess: () => setSortieSupprimee(undefined),
     },
   );
@@ -206,7 +206,7 @@ function Evenement() {
       </Stack>
       {e.dateOuverture === null && e.sorties.length === 0 && (
         <Alert severity="info">
-          Ajoutez au moins une sortie pour pouvoir ouvrir l'événement.
+          Ajoutez au moins un créneau pour pouvoir ouvrir l'événement.
         </Alert>
       )}
 
@@ -220,7 +220,7 @@ function Evenement() {
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 Recommandé une fois que tous les étudiants du parcours{" "}
-                {e.parcoursNom} à jour de cotisation sont inscrits à une sortie.
+                {e.parcoursNom} à jour de cotisation sont inscrits à un créneau.
               </Typography>
               <Box>
                 <Typography variant="body2" sx={{ mb: 0.5 }}>
@@ -269,13 +269,13 @@ function Evenement() {
           alignItems: "center",
         }}
       >
-        <Typography variant="h2">Sorties</Typography>
+        <Typography variant="h2">Créneaux</Typography>
         <Button variant="outlined" onClick={() => setSortieEditee("nouvelle")}>
-          Ajouter une sortie
+          Ajouter un créneau
         </Button>
       </Box>
       {e.sorties.length === 0 ? (
-        <Typography color="text.secondary">Aucune sortie.</Typography>
+        <Typography color="text.secondary">Aucun créneau.</Typography>
       ) : (
         <TableContainer component={Paper}>
           <Table size="small">
@@ -377,8 +377,8 @@ function Evenement() {
         <FormulaireSortie
           titre={
             sortieEditee === "nouvelle"
-              ? "Nouvelle sortie"
-              : "Modifier la sortie"
+              ? "Nouveau créneau"
+              : "Modifier le créneau"
           }
           initial={sortieEditee === "nouvelle" ? undefined : sortieEditee}
           placesMin={sortieEditee === "nouvelle" ? 1 : sortieEditee.nbInscrits}
@@ -446,11 +446,11 @@ function Evenement() {
         onAnnuler={() => setSuppression(false)}
         onConfirmer={() => supprimer.mutate(undefined)}
       >
-        <Typography>L'événement et ses sorties seront supprimés.</Typography>
+        <Typography>L'événement et ses créneaux seront supprimés.</Typography>
       </Confirmation>
       <Confirmation
         ouvert={!!sortieSupprimee}
-        titre="Supprimer la sortie ?"
+        titre="Supprimer le créneau ?"
         libelle="Supprimer"
         danger
         enCours={supprimerSortie.isPending}
