@@ -58,8 +58,10 @@ function Sortie() {
         ({ etudiantId, statut }: { etudiantId: string; statut: statutPresenceType | null }, confirme) =>
             api.pointer(sortieId, etudiantId, statut, confirme),
         {
-            succes: ({ nbAnnulations }) =>
-                nbAnnulations > 0 ? `Pointage enregistré.${messageAnnulations(nbAnnulations)}` : undefined,
+            succes: ({ nbAlertes, nbAnnulations }) =>
+                nbAlertes + nbAnnulations > 0
+                    ? `Pointage enregistré.${messageAlertes(nbAlertes)}${messageAnnulations(nbAnnulations)}`
+                    : undefined,
         },
     );
     const inscrire = useAction((etudiantId: string) => api.inscrire(sortieId, etudiantId), {
@@ -104,6 +106,7 @@ function Sortie() {
     if (sortie.isPending) return <Chargement />;
     if (sortie.isError) return <Erreur error={sortie.error} />;
     const s = sortie.data;
+    const nbAbsences = s.inscrits.length - s.placesPrises;
 
     return (
         <Stack spacing={3}>
@@ -124,7 +127,10 @@ function Sortie() {
                         {[
                             s.evenement.institution,
                             s.evenement.lieu && <Lieu url={s.evenement.lieu} />,
-                            `${s.inscrits.length} / ${s.places} inscrits`,
+                            `${s.placesPrises} / ${s.places} places prises`,
+                            nbAbsences > 0 &&
+                                new Date(s.debut) > new Date() &&
+                                `dont ${nbAbsences} absence(s) annoncée(s)`,
                         ]}
                     </Infos>
                 </Typography>
@@ -154,7 +160,10 @@ function Sortie() {
                 onValider={(id, onSuccess) => inscrire.mutate(id, { onSuccess })}
             />
             {!s.pointable && s.inscrits.length > 0 && (
-                <Alert severity="info">Le pointage sera possible à partir du jour du créneau.</Alert>
+                <Alert severity="info">
+                    La présence (OK) pourra être pointée à partir du jour du créneau. Une absence (ABJ,
+                    ABI) peut être notée dès maintenant : elle libère la place.
+                </Alert>
             )}
             {s.inscrits.length === 0 ? (
                 <Typography color="text.secondary">Aucun inscrit.</Typography>
@@ -187,7 +196,8 @@ function Sortie() {
                                         <BoutonsPointage
                                             statut={inscrit.statut}
                                             nom={`${inscrit.prenom} ${inscrit.nom}`}
-                                            disabled={!s.pointable || pointer.isPending}
+                                            disabled={pointer.isPending}
+                                            presenceDesactivee={!s.pointable}
                                             onChange={(statut) => pointer.mutate({ etudiantId: inscrit.id, statut })}
                                         />
                                     </TableCell>

@@ -13,9 +13,12 @@ const CASES: { statut: statutPresenceType; label: string; texte: string }[] = [
 const FOND_ABJ = '#FACC15';
 
 // Pointage en trois cases adjacentes. Recliquer la case active remet « Pas encore pointé ».
+// Absences (ABJ, ABI) à tout moment ; présence (OK) à partir du jour du créneau.
 function BoutonsPointage(props: {
     statut: statutPresenceType | null;
     disabled: boolean;
+    // Avant le jour du créneau : seule la présence (OK) attend, les absences se notent déjà.
+    presenceDesactivee: boolean;
     nom: string;
     onChange: (statut: statutPresenceType | null) => void;
 }) {
@@ -24,7 +27,6 @@ function BoutonsPointage(props: {
             exclusive
             size="small"
             value={props.statut}
-            disabled={props.disabled}
             aria-label={`Présence de ${props.nom}`}
             onChange={(_event, valeur: statutPresenceType | null) => props.onChange(valeur)}
         >
@@ -35,6 +37,7 @@ function BoutonsPointage(props: {
                     <ToggleButton
                         key={statut}
                         value={statut}
+                        disabled={props.disabled || (statut === 'present' && props.presenceDesactivee)}
                         aria-label={labelStatut(statut)}
                         sx={{
                             gap: 0.5,
@@ -49,7 +52,13 @@ function BoutonsPointage(props: {
                             },
                         }}
                     >
-                        <Tooltip title={labelStatut(statut)}>
+                        <Tooltip
+                            title={
+                                statut === 'present' && props.presenceDesactivee
+                                    ? 'Possible à partir du jour du créneau'
+                                    : labelStatut(statut)
+                            }
+                        >
                             <Icone fontSize="small" />
                         </Tooltip>
                         {label}

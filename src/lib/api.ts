@@ -207,7 +207,7 @@ const api = {
     statut: statutPresenceType | null,
     confirme = false,
   ) =>
-    call<{ nbAnnulations: number }>(
+    call<effetsType>(
       `admin/sorties/${sortieId}/inscriptions/${etudiantId}${q(confirme)}`,
       "PATCH",
       { statut },

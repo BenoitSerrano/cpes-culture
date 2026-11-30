@@ -113,7 +113,7 @@ function Evenement() {
     evenement.data?.sorties ?? [],
     {
       date: (s) => new Date(s.debut).getTime(),
-      inscrits: (s) => s.nbInscrits,
+      inscrits: (s) => s.placesPrises,
     },
     { cle: "date" },
   );
@@ -282,7 +282,7 @@ function Evenement() {
             <TableHead>
               <TableRow>
                 {triSorties.enTete("date", "Date")}
-                {triSorties.enTete("inscrits", "Inscrits")}
+                {triSorties.enTete("inscrits", "Places prises")}
                 <TableCell align="right" />
               </TableRow>
             </TableHead>
@@ -295,7 +295,13 @@ function Evenement() {
                     </Link>
                   </TableCell>
                   <TableCell>
-                    {sortie.nbInscrits} / {sortie.places}
+                    {sortie.placesPrises} / {sortie.places}
+                    {sortie.nbAbsences > 0 &&
+                      new Date(sortie.debut) > new Date() && (
+                        <Typography variant="caption" color="text.secondary" display="block">
+                          dont {sortie.nbAbsences} absence(s) annoncée(s)
+                        </Typography>
+                      )}
                     {sortie.nbNonPointes > 0 &&
                       new Date(sortie.debut) < new Date() && (
                         <Typography
@@ -381,7 +387,7 @@ function Evenement() {
               : "Modifier le créneau"
           }
           initial={sortieEditee === "nouvelle" ? undefined : sortieEditee}
-          placesMin={sortieEditee === "nouvelle" ? 1 : sortieEditee.nbInscrits}
+          placesMin={sortieEditee === "nouvelle" ? 1 : sortieEditee.placesPrises}
           enCours={enregistrerSortie.isPending}
           onFermer={() => setSortieEditee(undefined)}
           onValider={(dto) =>

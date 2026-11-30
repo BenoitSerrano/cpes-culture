@@ -25,6 +25,7 @@ import { Infos, Lieu } from "../../components/Lieu";
 import { AlerteBonusBloque } from "../../components/SituationBonus";
 import { RendezVous } from "../../components/RendezVous";
 import { SortiesPassees } from "../../components/SortiesPassees";
+import { StatutChip } from "../../components/StatutChip";
 import { api } from "../../lib/api";
 import { tokenStorage } from "../../lib/storage";
 import { formatDateCourte, formatDateHeure } from "../../lib/format";
@@ -378,7 +379,12 @@ function LigneSortie(props: {
       </Typography>
     );
   } else if (sortie.inscrit) {
-    action = <Chip label="Inscrit" color="success" />;
+    // Absence déjà notée par le prof : son badge remplace « Inscrit ».
+    action = sortie.statut ? (
+      <StatutChip statut={sortie.statut} />
+    ) : (
+      <Chip label="Inscrit" color="success" />
+    );
   } else if (alerte?.active && sortie.raison === "complet") {
     action = (
       <Box sx={{ textAlign: { sm: "right" } }}>

@@ -89,6 +89,8 @@ type sortieEtudiantType = {
   places: number;
   placesRestantes: number;
   inscrit: boolean;
+  // Statut de son inscription (absence déjà notée…).
+  statut: statutPresenceType | null;
   raison: raisonRefusType | null;
   raisonMessage: string | null;
   // Alerte de place disponible : null si la date n'est pas complète et sans alerte active.
@@ -258,6 +260,9 @@ type evenementDetailType = evenementType & {
   etat: etatEvenementType;
   sorties: (sortieType & {
     nbInscrits: number;
+    // Les absences annoncées (ABJ, ABI) n'occupent pas de place.
+    placesPrises: number;
+    nbAbsences: number;
     nbNonPointes: number;
     nbEnAttente: number;
   })[];
@@ -279,6 +284,8 @@ type candidatType = {
 };
 
 type sortieDetailType = sortieType & {
+  // Places prises : les absences annoncées (ABJ, ABI) n'en occupent pas.
+  placesPrises: number;
   evenement: evenementType & {
     bonus: boolean;
     parcoursNom: string | null;
