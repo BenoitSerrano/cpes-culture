@@ -31,6 +31,7 @@ const TYPES_EMAIL: Record<typeEmailType, string> = {
     liste_attente: "Liste d'attente (ancien)",
     promotion: "Inscription depuis la liste d'attente (ancien)",
     place_disponible: 'Place disponible',
+    inscription_office: "Inscription d'office (parcours)",
     ouverture_parcours: 'Ouverture (parcours)',
     ouverture_autres_parcours: 'Ouverture aux autres parcours',
     ouverture_bonus: 'Ouverture (sortie bonus)',

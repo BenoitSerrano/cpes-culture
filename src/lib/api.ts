@@ -158,8 +158,9 @@ const api = {
       `admin/evenements/${id}/apercu-ouverture?cible=${cible}`,
     ),
   // nbEmails : e-mails envoyés en arrière-plan aux étudiants concernés.
+  // nbInscritsOffice : parcours à un seul créneau, étudiants inscrits d'office.
   ouvrir: (id: string) =>
-    call<evenementType & { nbEmails: number }>(
+    call<evenementType & { nbEmails: number; nbInscritsOffice?: number }>(
       `admin/evenements/${id}/ouverture`,
       "POST",
     ),

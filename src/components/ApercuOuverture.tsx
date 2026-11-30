@@ -35,40 +35,77 @@ function ApercuOuverture({
     );
   }
 
+  const office = a.inscriptionOffice;
   const variantes = [
-    a.nbCotisationNonPayee > 0 &&
+    !office &&
+      a.nbCotisationNonPayee > 0 &&
       `${etudiants(a.nbCotisationNonPayee)} recevront en plus une ligne sur leur cotisation non réglée.`,
     a.nbBonusBloque > 0 &&
       `${etudiants(a.nbBonusBloque)} recevront en plus une ligne sur leur accès aux bonus bloqué.`,
   ].filter(Boolean);
 
+  const noms = (
+    <Box>
+      <Typography fontWeight={500}>
+        {office ? "Étudiants du parcours" : "E-mail envoyé à"} : {a.liste} (
+        {etudiants(a.destinataires.length)})
+      </Typography>
+      <Button
+        size="small"
+        color="inherit"
+        sx={{ color: "text.secondary", ml: -0.5 }}
+        onClick={() => setNomsVisibles((v) => !v)}
+      >
+        {nomsVisibles ? "Masquer les noms" : "Voir les noms"}
+      </Button>
+      {nomsVisibles && (
+        <Box
+          component="ul"
+          sx={{ my: 0.5, pl: 2.5, maxHeight: 160, overflowY: "auto" }}
+        >
+          {a.destinataires.map((d) => (
+            <li key={d.id}>
+              {d.prenom} {d.nom}
+            </li>
+          ))}
+        </Box>
+      )}
+    </Box>
+  );
+
+  if (office) {
+    return (
+      <Stack spacing={2}>
+        <Alert severity="info">
+          {office.nbInscrits > 1
+            ? `${office.nbInscrits} étudiant·es seront inscrit·es d'office`
+            : `${office.nbInscrits} étudiant·e sera inscrit·e d'office`}{" "}
+          (à jour de cotisation), et {office.nbInscrits > 1 ? "recevront" : "recevra"}{" "}
+          l'e-mail ci-dessous.
+          {a.nbCotisationNonPayee > 0 &&
+            ` ${etudiants(a.nbCotisationNonPayee)} non à jour de cotisation ne ${
+              a.nbCotisationNonPayee > 1 ? "seront" : "sera"
+            } pas inscrit${a.nbCotisationNonPayee > 1 ? "s" : ""} et ${
+              a.nbCotisationNonPayee > 1 ? "recevront" : "recevra"
+            } l'e-mail d'ouverture habituel.`}
+        </Alert>
+        {noms}
+        <Box>
+          <Typography variant="body2" color="text.secondary">
+            Objet : {office.apercu.objet}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Le prénom est personnalisé pour chaque étudiant.
+          </Typography>
+        </Box>
+        <ApercuEmail html={office.apercu.html} hauteur={360} />
+      </Stack>
+    );
+  }
+
   return (
     <Stack spacing={2}>
-      <Box>
-        <Typography fontWeight={500}>
-          E-mail envoyé à : {a.liste} ({etudiants(a.destinataires.length)})
-        </Typography>
-        <Button
-          size="small"
-          color="inherit"
-          sx={{ color: "text.secondary", ml: -0.5 }}
-          onClick={() => setNomsVisibles((v) => !v)}
-        >
-          {nomsVisibles ? "Masquer les noms" : "Voir les noms"}
-        </Button>
-        {nomsVisibles && (
-          <Box
-            component="ul"
-            sx={{ my: 0.5, pl: 2.5, maxHeight: 160, overflowY: "auto" }}
-          >
-            {a.destinataires.map((d) => (
-              <li key={d.id}>
-                {d.prenom} {d.nom}
-              </li>
-            ))}
-          </Box>
-        )}
-      </Box>
+      {noms}
       <Box>
         <Typography variant="body2" color="text.secondary">
           Objet : {a.apercu.objet}

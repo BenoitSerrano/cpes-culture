@@ -75,10 +75,16 @@ function Evenement() {
             !!evenement.data?.progressionParcours?.manquants.length,
           ),
     {
-      succes: ({ nbEmails }) =>
-        nbEmails > 0
-          ? `Événement ouvert. ${nbEmails} e-mail${nbEmails > 1 ? "s" : ""} en cours d'envoi.`
-          : "Événement ouvert.",
+      succes: (r: { nbEmails: number; nbInscritsOffice?: number }) =>
+        [
+          "Événement ouvert.",
+          r.nbInscritsOffice &&
+            `${r.nbInscritsOffice} inscription${r.nbInscritsOffice > 1 ? "s" : ""} d'office.`,
+          r.nbEmails > 0 &&
+            `${r.nbEmails} e-mail${r.nbEmails > 1 ? "s" : ""} en cours d'envoi.`,
+        ]
+          .filter(Boolean)
+          .join(" "),
       onSuccess: () => setOuverture(undefined),
     },
   );

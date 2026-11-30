@@ -179,6 +179,7 @@ type typeEmailType =
   | "liste_attente"
   | "promotion"
   | "place_disponible"
+  | "inscription_office"
   | "ouverture_parcours"
   | "ouverture_autres_parcours"
   | "ouverture_bonus";
@@ -211,6 +212,11 @@ type apercuOuvertureType = {
   nbCotisationNonPayee: number;
   nbBonusBloque: number;
   apercu: { objet: string; html: string } | null;
+  // Parcours à un seul créneau : étudiants à jour de cotisation inscrits d'office à l'ouverture.
+  inscriptionOffice: {
+    nbInscrits: number;
+    apercu: { objet: string; html: string };
+  } | null;
 };
 
 type ficheEtudiantType = etudiantAdminType & {
