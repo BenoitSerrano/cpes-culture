@@ -3,7 +3,6 @@ import {
     Box,
     Button,
     Chip,
-    MenuItem,
     Paper,
     Stack,
     Table,
@@ -12,7 +11,6 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    TextField,
     Typography,
     IconButton,
     Tooltip,
@@ -25,7 +23,7 @@ import { Link, useParams } from 'react-router-dom';
 import { BadgeParcours } from '../../components/BadgeParcours';
 import { ChampEtudiant } from '../../components/ChampEtudiant';
 import { Chargement } from '../../components/Chargement';
-import { StatutAvecIcone } from '../../components/IconeStatut';
+import { BoutonsPointage } from '../../components/BoutonsPointage';
 import { Confirmation } from '../../components/Confirmation';
 import { Erreur } from '../../components/Erreur';
 import { Infos, Lieu } from '../../components/Lieu';
@@ -33,7 +31,7 @@ import { RendezVous } from '../../components/RendezVous';
 import { api } from '../../lib/api';
 import { getErrorMessage } from '../../lib/errors';
 import { formatDateCourte, formatDateHeure } from '../../lib/format';
-import { STATUTS, telechargerCsv } from '../../lib/labels';
+import { telechargerCsv } from '../../lib/labels';
 import { useNotify } from '../../lib/notify';
 import { useTri } from '../../lib/tri';
 import { useAction } from '../../lib/useAction';
@@ -185,39 +183,13 @@ function Sortie() {
                                     <TableCell>
                                         <BadgeParcours nom={inscrit.parcoursNom} couleur={inscrit.parcoursCouleur} />
                                     </TableCell>
-                                    <TableCell sx={{ minWidth: 220 }}>
-                                        <TextField
-                                            select
-                                            fullWidth
+                                    <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                                        <BoutonsPointage
+                                            statut={inscrit.statut}
+                                            nom={`${inscrit.prenom} ${inscrit.nom}`}
                                             disabled={!s.pointable || pointer.isPending}
-                                            value={inscrit.statut ?? ''}
-                                            // Sans displayEmpty, « Pas encore pointé » ('') ne s'affiche pas.
-                                            slotProps={{
-                                                select: {
-                                                    displayEmpty: true,
-                                                    renderValue: (valeur) => (
-                                                        <StatutAvecIcone
-                                                            statut={(valeur || null) as statutPresenceType | null}
-                                                        />
-                                                    ),
-                                                },
-                                            }}
-                                            onChange={(e) =>
-                                                pointer.mutate({
-                                                    etudiantId: inscrit.id,
-                                                    statut: (e.target.value || null) as statutPresenceType | null,
-                                                })
-                                            }
-                                        >
-                                            <MenuItem value="">
-                                                <StatutAvecIcone statut={null} />
-                                            </MenuItem>
-                                            {STATUTS.map((statut) => (
-                                                <MenuItem key={statut.value} value={statut.value}>
-                                                    <StatutAvecIcone statut={statut.value} />
-                                                </MenuItem>
-                                            ))}
-                                        </TextField>
+                                            onChange={(statut) => pointer.mutate({ etudiantId: inscrit.id, statut })}
+                                        />
                                     </TableCell>
                                     <TableCell align="right">
                                         <Tooltip title="Désinscrire">

@@ -30,4 +30,4 @@ function StatutAvecIcone({ statut }: { statut: statutPresenceType | null }) {
     );
 }
 
-export { IconeStatut, StatutAvecIcone };
+export { IconeStatut, StatutAvecIcone, ICONES };
