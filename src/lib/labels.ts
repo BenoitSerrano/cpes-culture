@@ -2,8 +2,8 @@ import type { emailType, etatEvenementType, statutPresenceType, typeEmailType } 
 
 const STATUTS: { value: statutPresenceType; label: string }[] = [
     { value: 'present', label: 'Présent' },
-    { value: 'absent_avec_justificatif', label: 'Absent avec justificatif' },
-    { value: 'absent_sans_justificatif', label: 'Absent sans justificatif' },
+    { value: 'absent_avec_justificatif', label: 'Absence avec justificatif' },
+    { value: 'absent_sans_justificatif', label: 'Absence sans justificatif' },
 ];
 
 function labelStatut(statut: statutPresenceType | null) {

@@ -427,8 +427,8 @@ const STATUTS_RECAPITULATIF: Record<
     ni_exempte: { label: 'NI', titre: 'Non inscrit, sans faute', couleur: COULEURS_RECAPITULATIF.exempte },
     pas_inscrit: { label: 'Pas inscrit', titre: 'Les inscriptions sont encore ouvertes' },
     non_pointe: { label: 'Non-pointé', titre: 'Inscrit, présence pas encore pointée' },
-    abj: { label: 'ABJ', titre: 'Absent avec justificatif', couleur: { bg: '#FACC15', fg: '#111' } },
-    abi: { label: 'ABI', titre: 'Absent sans justificatif', couleur: { bg: '#DC2626', fg: '#fff' } },
+    abj: { label: 'ABJ', titre: 'Absence avec justificatif', couleur: { bg: '#FACC15', fg: '#111' } },
+    abi: { label: 'ABI', titre: 'Absence sans justificatif', couleur: { bg: '#DC2626', fg: '#fff' } },
     ok: { label: 'OK', titre: 'Présent', couleur: { bg: '#16A34A', fg: '#fff' } },
 };
 
