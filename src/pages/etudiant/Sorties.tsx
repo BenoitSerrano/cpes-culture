@@ -229,8 +229,8 @@ function DialogInscription(props: { cible: cibleType; onFermer: () => void }) {
           {mode === "inscription" ? (
             <Alert severity="warning">
               Êtes-vous sûr ? Vous ne pourrez pas vous désinscrire vous-même. Une
-              absence sans justificatif vous fermera les événements bonus, et
-              ceux que vous avez déjà réservés seront perdus.
+              absence sans justificatif vous fermera les sorties bonus, et
+              celles que vous avez déjà réservées seront perdues.
             </Alert>
           ) : (
             <Alert severity="info">
@@ -374,7 +374,7 @@ function LigneSortie(props: {
   if (sortie.annulation) {
     action = (
       <Typography variant="body2" color="error.main">
-        Annulée : accès aux bonus bloqué
+        Annulée : accès aux sorties bonus bloqué
       </Typography>
     );
   } else if (sortie.inscrit) {

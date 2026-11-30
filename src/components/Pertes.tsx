@@ -5,7 +5,7 @@ import type { perteType } from '../types';
 function Pertes({ pertes }: { pertes: perteType[] }) {
     return (
         <Alert severity="warning">
-            L'accès aux bonus serait bloqué, et ces places seraient perdues définitivement :
+            L'accès aux sorties bonus serait bloqué, et ces places seraient perdues définitivement :
             <Box component="ul" sx={{ my: 1, pl: 2.5 }}>
                 {pertes.map((perte) => (
                     <li key={`${perte.etudiantId}:${perte.sortieId}:${perte.type}`}>

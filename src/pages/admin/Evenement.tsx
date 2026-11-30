@@ -94,7 +94,7 @@ function Evenement() {
           nbAlertes > 0 &&
             `${nbAlertes} étudiant(s) prévenu(s) par e-mail qu'une place s'est libérée.`,
           nbAnnulations > 0 &&
-            `${nbAnnulations} place(s) bonus retirée(s) à des étudiants bloqués.`,
+            `${nbAnnulations} place(s) en sortie bonus retirée(s) à des étudiants bloqués.`,
         ]
           .filter(Boolean)
           .join(" "),

@@ -34,7 +34,7 @@ function useActionConfirmee<argsT, resultT>(
     const dialogue = (
         <Confirmation
             ouvert={!!aConfirmer}
-            titre="Des bonus vont être perdus"
+            titre="Des places en sortie bonus vont être perdues"
             libelle="Continuer quand même"
             danger
             enCours={mutation.isPending}

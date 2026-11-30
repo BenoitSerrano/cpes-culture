@@ -48,7 +48,7 @@ const messageAlertes = (n: number) =>
 
 // Message ajouté quand des étudiants bloqués ont perdu des bonus.
 const messageAnnulations = (n: number) =>
-    n === 0 ? '' : ` ${n} place(s) bonus retirée(s) à des étudiants bloqués.`;
+    n === 0 ? '' : ` ${n} place(s) en sortie bonus retirée(s) à des étudiants bloqués.`;
 
 function Sortie() {
     const { sortieId = '' } = useParams();

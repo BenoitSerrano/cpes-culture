@@ -28,7 +28,7 @@ const COULEUR_BONUS = '#C9DAF8';
 function BadgeBonus({ sx }: { sx?: SxProps<Theme> }) {
     return (
         <Chip
-            label="Bonus"
+            label="Sortie bonus"
             sx={[
                 { bgcolor: COULEUR_BONUS, color: couleurTexte(COULEUR_BONUS), fontWeight: 500 },
                 ...(Array.isArray(sx) ? sx : [sx]),

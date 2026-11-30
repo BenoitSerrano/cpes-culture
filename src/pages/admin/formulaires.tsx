@@ -145,11 +145,11 @@ function FormulaireEvenement(props: {
                 helperText={
                     props.parcoursVerrouille
                         ? "L'évènement est ouvert : son parcours ne peut plus changer."
-                        : 'Sans parcours, l’évènement est un bonus ouvert à tous.'
+                        : 'Sans parcours, c’est une sortie bonus, ouverte à tous.'
                 }
                 onChange={(e) => setDto({ ...dto, parcoursId: e.target.value || null })}
             >
-                <MenuItem value="">Aucun (bonus)</MenuItem>
+                <MenuItem value="">Aucun (sortie bonus)</MenuItem>
                 {parcours.map((p) => (
                     <MenuItem key={p.id} value={p.id}>
                         {p.nom}

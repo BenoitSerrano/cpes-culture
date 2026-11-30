@@ -5,7 +5,7 @@ import type { annulationType, fauteType, situationType } from '../types';
 function BadgeBonusBloque() {
     return (
         <Chip
-            label="Bonus bloqué"
+            label="Sorties bonus bloquées"
             color="error"
             title="Faute non compensée : absence injustifiée ou non-inscription"
         />
@@ -51,14 +51,14 @@ function AlerteBonusBloque({ bonus }: { bonus: situationType }) {
     const pluriel = bonus.nbRestantes > 1 ? 's' : '';
     return (
         <Alert severity="warning">
-            Votre accès aux évènements bonus est bloqué :
+            Votre accès aux sorties bonus est bloqué :
             <Box component="ul" sx={{ my: 1, pl: 2.5 }}>
                 {bonus.fautes.map((faute) => (
                     <li key={`${faute.type}:${faute.sortieId ?? faute.evenementId}`}>{libelleFaute(faute)}</li>
                 ))}
             </Box>
             Il vous reste {bonus.nbRestantes} présence{pluriel} à une sortie hors parcours pour débloquer
-            les bonus.
+            les sorties bonus.
         </Alert>
     );
 }
@@ -68,7 +68,7 @@ function Annulations({ annulations }: { annulations: annulationType[] }) {
     if (annulations.length === 0) return null;
     return (
         <Stack spacing={1}>
-            <Typography variant="h2">Bonus annulés</Typography>
+            <Typography variant="h2">Sorties bonus annulées</Typography>
             <Paper>
                 <Stack divider={<Divider flexItem />}>
                     {annulations.map((annulation) => (
@@ -80,7 +80,7 @@ function Annulations({ annulations }: { annulations: annulationType[] }) {
                                 {annulation.type === 'inscription'
                                     ? 'Inscription annulée'
                                     : "Retrait de la liste d'attente"}{' '}
-                                le {formatDateCourte(annulation.annuleeLe)} : accès aux bonus bloqué
+                                le {formatDateCourte(annulation.annuleeLe)} : accès aux sorties bonus bloqué
                             </Typography>
                         </Box>
                     ))}

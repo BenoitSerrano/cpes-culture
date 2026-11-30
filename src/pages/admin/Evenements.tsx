@@ -119,7 +119,7 @@ function Evenements() {
 function TableauEvenements({ liste }: { liste: evenementAdminType[] }) {
   const tri = useTri(liste, {
     evenement: (e) => e.nom,
-    parcours: (e) => (e.bonus ? "Bonus" : e.parcoursNom),
+    parcours: (e) => (e.bonus ? "Sortie bonus" : e.parcoursNom),
     sorties: (e) => e.nbSorties,
     dates: (e) => (e.premierDebut ? new Date(e.premierDebut).getTime() : null),
   });
