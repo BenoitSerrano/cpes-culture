@@ -2,7 +2,6 @@ import {
     Alert,
     Box,
     Button,
-    Chip,
     Paper,
     Stack,
     Table,
@@ -186,7 +185,6 @@ function Sortie() {
                                     </TableCell>
                                     <TableCell>
                                         <Link to={`/admin/etudiants/${inscrit.id}`}>{inscrit.prenom}</Link>
-                                        {inscrit.boursier && <Chip label="Boursier" variant="outlined" sx={{ ml: 1 }} />}
                                     </TableCell>
                                     <TableCell>
                                         <BadgeParcours nom={inscrit.parcoursNom} couleur={inscrit.parcoursCouleur} />
