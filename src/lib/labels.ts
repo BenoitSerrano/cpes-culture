@@ -100,4 +100,21 @@ const ACTIONS_JOURNAL: Record<actionJournalType, string> = {
     parcours_suppression: 'Parcours supprimé',
 };
 
-export { STATUTS, labelStatut, ETATS, telechargerCsv, TYPES_EMAIL, statutEmail, REMISES_PROBLEME, ACTIONS_JOURNAL };
+// « (22 inscriptions, 1 absence) » : précise des places prises quand des absences annoncées
+// (ABJ, ABI) en libèrent.
+function detailPlacesPrises(nbInscriptions: number, nbAbsences: number) {
+    const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+    return `(${pluriel(nbInscriptions, 'inscription')}, ${pluriel(nbAbsences, 'absence')})`;
+}
+
+export {
+    STATUTS,
+    labelStatut,
+    ETATS,
+    telechargerCsv,
+    TYPES_EMAIL,
+    statutEmail,
+    REMISES_PROBLEME,
+    ACTIONS_JOURNAL,
+    detailPlacesPrises,
+};

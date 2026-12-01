@@ -30,7 +30,7 @@ import { Infos, Lieu } from "../../components/Lieu";
 import { RendezVous } from "../../components/RendezVous";
 import { api, evenementDtoType, sortieDtoType } from "../../lib/api";
 import { formatDateCourte, formatDateHeure } from "../../lib/format";
-import { ETATS } from "../../lib/labels";
+import { detailPlacesPrises, ETATS } from "../../lib/labels";
 import { useTri } from "../../lib/tri";
 import { useAction } from "../../lib/useAction";
 import { useActionConfirmee } from "../../lib/useActionConfirmee";
@@ -305,7 +305,7 @@ function Evenement() {
                     {sortie.nbAbsences > 0 &&
                       new Date(sortie.debut) > new Date() && (
                         <Typography variant="caption" color="text.secondary" display="block">
-                          dont {sortie.nbAbsences} absence(s) annoncée(s)
+                          {detailPlacesPrises(sortie.nbInscrits, sortie.nbAbsences)}
                         </Typography>
                       )}
                     {sortie.nbNonPointes > 0 &&

@@ -31,7 +31,7 @@ import { RendezVous } from '../../components/RendezVous';
 import { api } from '../../lib/api';
 import { getErrorMessage } from '../../lib/errors';
 import { formatDateCourte, formatDateHeure } from '../../lib/format';
-import { telechargerCsv } from '../../lib/labels';
+import { detailPlacesPrises, telechargerCsv } from '../../lib/labels';
 import { useNotify } from '../../lib/notify';
 import { useTri } from '../../lib/tri';
 import { useAction } from '../../lib/useAction';
@@ -127,10 +127,9 @@ function Sortie() {
                         {[
                             s.evenement.institution,
                             s.evenement.lieu && <Lieu url={s.evenement.lieu} />,
-                            `${s.placesPrises} / ${s.places} places prises`,
-                            nbAbsences > 0 &&
-                                new Date(s.debut) > new Date() &&
-                                `dont ${nbAbsences} absence(s) annoncée(s)`,
+                            nbAbsences > 0 && new Date(s.debut) > new Date()
+                                ? `${s.placesPrises} / ${s.places} places prises ${detailPlacesPrises(s.inscrits.length, nbAbsences)}`
+                                : `${s.placesPrises} / ${s.places} places prises`,
                         ]}
                     </Infos>
                 </Typography>
