@@ -50,6 +50,13 @@ function Evenement() {
   const [edition, setEdition] = useState(false);
   const [suppression, setSuppression] = useState(false);
   const [ouverture, setOuverture] = useState<"parcours" | "autres">();
+  // Même requête (même cache) que l'aperçu affiché dans la confirmation : le bouton dit si des
+  // e-mails partiront.
+  const apercuOuverture = useQuery({
+    queryKey: ["admin", "apercu-ouverture", evenementId, ouverture],
+    queryFn: () => api.getApercuOuverture(evenementId, ouverture!),
+    enabled: !!ouverture,
+  });
   const [sortieEditee, setSortieEditee] = useState<
     sortieDetailType | "nouvelle"
   >();
@@ -131,6 +138,20 @@ function Evenement() {
   // Étudiants du parcours pas encore inscrits, rappelés dans la confirmation d'ouverture.
   const manquantsAOuvrir =
     ouverture === "autres" ? (progression?.manquants ?? []) : [];
+  // Le bouton annonce l'envoi des e-mails, sauf s'il n'y en aura aucun.
+  const envoiEmails =
+    !!apercuOuverture.data?.apercu &&
+    apercuOuverture.data.destinataires.length > 0;
+  const libelleOuverture = [
+    manquantsAOuvrir.length > 0
+      ? "Ouvrir quand même"
+      : ouverture === "autres"
+        ? "Ouvrir aux autres parcours"
+        : "Ouvrir les inscriptions",
+    envoiEmails && "et envoyer",
+  ]
+    .filter(Boolean)
+    .join(" ");
   // Possible même pour un événement passé (inscriptions a posteriori par le prof).
   const peutOuvrirAutres =
     !e.bonus && e.dateOuverture !== null && e.ouvertAutresParcoursLe === null;
@@ -412,7 +433,7 @@ function Evenement() {
             ? "Ouvrir aux autres parcours ?"
             : "Ouvrir les inscriptions ?"
         }
-        libelle={manquantsAOuvrir.length > 0 ? "Ouvrir quand même" : "Ouvrir"}
+        libelle={libelleOuverture}
         danger={manquantsAOuvrir.length > 0}
         enCours={ouvrir.isPending}
         maxWidth="md"
