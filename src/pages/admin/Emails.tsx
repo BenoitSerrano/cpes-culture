@@ -21,7 +21,7 @@ import { FenetreEmail, StatutEmailChip } from '../../components/Emails';
 import { Erreur } from '../../components/Erreur';
 import { api } from '../../lib/api';
 import { formatDateCourte } from '../../lib/format';
-import { statutEmail, TYPES_EMAIL } from '../../lib/labels';
+import { REMISES_PROBLEME, statutEmail, TYPES_EMAIL } from '../../lib/labels';
 import { useTri } from '../../lib/tri';
 import type { emailAdminType, typeEmailType } from '../../types';
 import { normaliser } from './Etudiants';
@@ -38,9 +38,13 @@ const colonnesTri = {
 
 // Tous les e-mails envoyés aux étudiants depuis la plateforme (hors codes de connexion).
 function Emails() {
-    const emails = useQuery({ queryKey: ['admin', 'emails'], queryFn: api.getEmails });
+    const emails = useQuery({
+        queryKey: ['admin', 'emails'],
+        queryFn: api.getEmails,
+    });
     const [recherche, setRecherche] = useState('');
     const [type, setType] = useState<typeEmailType | ''>('');
+    const [probleme, setProbleme] = useState(false);
     const [tout, setTout] = useState(false);
     const [ouvert, setOuvert] = useState<string>();
 
@@ -49,9 +53,10 @@ function Emails() {
         return (emails.data ?? []).filter(
             (e) =>
                 (!type || e.type === type) &&
+                (!probleme || (e.remise !== null && REMISES_PROBLEME.includes(e.remise))) &&
                 (!r || normaliser(`${e.etudiantPrenom} ${e.etudiantNom} ${e.destinataire}`).includes(r)),
         );
-    }, [emails.data, recherche, type]);
+    }, [emails.data, recherche, type, probleme]);
     const tri = useTri(filtres, colonnesTri, { cle: 'date', direction: 'desc' });
 
     if (emails.isPending) return <Chargement />;
@@ -84,10 +89,20 @@ function Emails() {
                         </MenuItem>
                     ))}
                 </TextField>
+                <TextField
+                    select
+                    label="Remise"
+                    value={probleme ? 'probleme' : ''}
+                    onChange={(e) => setProbleme(e.target.value === 'probleme')}
+                    sx={{ minWidth: 220 }}
+                >
+                    <MenuItem value="">Toutes</MenuItem>
+                    <MenuItem value="probleme">Problème de remise</MenuItem>
+                </TextField>
             </Stack>
             {tri.lignes.length === 0 ? (
                 <Typography color="text.secondary">
-                    {recherche || type ? 'Aucun e-mail pour cette recherche.' : 'Aucun e-mail envoyé.'}
+                    {recherche || type || probleme ? 'Aucun e-mail pour cette recherche.' : 'Aucun e-mail envoyé.'}
                 </Typography>
             ) : (
                 <TableContainer component={Paper}>
@@ -106,7 +121,10 @@ function Emails() {
                                 <TableRow key={e.id} hover onClick={() => setOuvert(e.id)} sx={{ cursor: 'pointer' }}>
                                     <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDateCourte(e.createdAt)}</TableCell>
                                     <TableCell>
-                                        <Link to={`/admin/etudiants/${e.etudiantId}`} onClick={(event) => event.stopPropagation()}>
+                                        <Link
+                                            to={`/admin/etudiants/${e.etudiantId}`}
+                                            onClick={(event) => event.stopPropagation()}
+                                        >
                                             {e.etudiantPrenom} {e.etudiantNom}
                                         </Link>
                                     </TableCell>

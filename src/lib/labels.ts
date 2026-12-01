@@ -1,4 +1,4 @@
-import type { emailType, etatEvenementType, statutPresenceType, typeEmailType } from '../types';
+import type { emailType, etatEvenementType, remiseEmailType, statutPresenceType, typeEmailType } from '../types';
 
 const STATUTS: { value: statutPresenceType; label: string }[] = [
     { value: 'present', label: 'Présent' },
@@ -40,14 +40,29 @@ const TYPES_EMAIL: Record<typeEmailType, string> = {
 // Au-delà, un e-mail resté « en cours » a vu l'API s'interrompre : son sort est inconnu.
 const DELAI_STATUT_INCONNU_MS = 10 * 60 * 1000;
 
+type couleurStatutType = 'success' | 'warning' | 'error' | 'default';
+
+// Statut de remise relevé auprès de Brevo, quand il est connu (sinon « Envoyé »).
+const REMISES: Record<remiseEmailType, { label: string; color: couleurStatutType }> = {
+    delivre: { label: 'Délivré', color: 'success' },
+    differe: { label: 'Différé', color: 'warning' },
+    rebond_temporaire: { label: 'Rebond temporaire', color: 'warning' },
+    spam: { label: 'Signalé comme spam', color: 'error' },
+    rejete: { label: 'Rejeté', color: 'error' },
+};
+
+// Filtre « Problème de remise » de la page E-mails.
+const REMISES_PROBLEME: remiseEmailType[] = ['rejete', 'spam', 'rebond_temporaire'];
+
 function statutEmail(
-    email: Pick<emailType, 'statut' | 'createdAt'>,
+    email: Pick<emailType, 'statut' | 'createdAt' | 'remise'>,
     now = new Date(),
-): { label: string; color: 'success' | 'error' | 'default' } {
+): { label: string; color: couleurStatutType } {
+    if (email.statut === 'envoye' && email.remise) return REMISES[email.remise];
     if (email.statut === 'envoye') return { label: 'Envoyé', color: 'success' };
     if (email.statut === 'echec') return { label: 'Échec', color: 'error' };
     const ancien = now.getTime() - new Date(email.createdAt).getTime() > DELAI_STATUT_INCONNU_MS;
     return { label: ancien ? 'Statut inconnu' : 'En cours', color: 'default' };
 }
 
-export { STATUTS, labelStatut, ETATS, telechargerCsv, TYPES_EMAIL, statutEmail };
+export { STATUTS, labelStatut, ETATS, telechargerCsv, TYPES_EMAIL, statutEmail, REMISES_PROBLEME };

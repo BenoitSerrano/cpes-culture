@@ -10,6 +10,7 @@ import {
     Divider,
     Paper,
     Stack,
+    Tooltip,
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -23,9 +24,34 @@ import { Erreur } from './Erreur';
 
 const NB_VISIBLES = 10;
 
-function StatutEmailChip({ email }: { email: Pick<emailType, 'statut' | 'createdAt'> }) {
+function StatutEmailChip({
+    email,
+}: {
+    email: Pick<emailType, 'statut' | 'createdAt' | 'remise' | 'ouvertLe' | 'remiseVerifieeLe'>;
+}) {
     const { label, color } = statutEmail(email);
-    return <Chip size="small" label={label} color={color} variant={color === 'default' ? 'outlined' : 'filled'} />;
+    const chip = (
+        <Chip size="small" label={label} color={color} variant={color === 'default' ? 'outlined' : 'filled'} />
+    );
+    const details = [
+        email.ouvertLe && `Ouvert le ${formatDateCourte(email.ouvertLe)} (indicatif)`,
+        email.remiseVerifieeLe && `Vérifié auprès de Brevo le ${formatDateCourte(email.remiseVerifieeLe)}`,
+    ].filter(Boolean);
+    if (details.length === 0) return chip;
+    return (
+        <Tooltip
+            title={details.map((d) => (
+                <div key={String(d)}>{d}</div>
+            ))}
+        >
+            <span>{chip}</span>
+        </Tooltip>
+    );
+}
+
+// Dernier e-mail dont Brevo a donné la remise : rejeté → adresse probablement erronée.
+function dernierEmailRejete(emails: emailType[]) {
+    return emails.find((e) => e.remise !== null)?.remise === 'rejete';
 }
 
 // HTML d'un e-mail dans une iframe sandbox (sans script ni navigation) : il ne peut pas agir sur
@@ -100,6 +126,9 @@ function EmailsEtudiant({ emails }: { emails: emailType[] }) {
     return (
         <Stack spacing={1}>
             <Typography variant="h2">E-mails</Typography>
+            {dernierEmailRejete(emails) && (
+                <Alert severity="error">Les derniers e-mails à cette adresse sont rejetés : vérifiez l'adresse.</Alert>
+            )}
             {emails.length === 0 ? (
                 <Typography color="text.secondary">Aucun e-mail envoyé.</Typography>
             ) : (

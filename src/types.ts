@@ -184,6 +184,13 @@ type typeEmailType =
   | "ouverture_autres_parcours"
   | "ouverture_bonus";
 type statutEmailType = "en_cours" | "envoye" | "echec";
+// Remise constatée par Brevo (relevé chaque matin, 7 jours au plus) ; null : pas de retour.
+type remiseEmailType =
+  | "delivre"
+  | "differe"
+  | "rebond_temporaire"
+  | "spam"
+  | "rejete";
 
 type emailType = {
   id: string;
@@ -195,6 +202,10 @@ type emailType = {
   statut: statutEmailType;
   erreur: string | null;
   createdAt: string;
+  remise: remiseEmailType | null;
+  // Première ouverture, indicative (certaines messageries ouvrent tout automatiquement).
+  ouvertLe: string | null;
+  remiseVerifieeLe: string | null;
 };
 
 type emailAdminType = emailType & {
@@ -365,6 +376,7 @@ export type {
   apercuOuvertureType,
   typeEmailType,
   statutEmailType,
+  remiseEmailType,
   emailType,
   emailAdminType,
   emailCompletType,
