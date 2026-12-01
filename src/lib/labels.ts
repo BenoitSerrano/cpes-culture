@@ -1,4 +1,11 @@
-import type { emailType, etatEvenementType, remiseEmailType, statutPresenceType, typeEmailType } from '../types';
+import type {
+    actionJournalType,
+    emailType,
+    etatEvenementType,
+    remiseEmailType,
+    statutPresenceType,
+    typeEmailType,
+} from '../types';
 
 const STATUTS: { value: statutPresenceType; label: string }[] = [
     { value: 'present', label: 'Présent' },
@@ -65,4 +72,32 @@ function statutEmail(
     return { label: ancien ? 'Statut inconnu' : 'En cours', color: 'default' };
 }
 
-export { STATUTS, labelStatut, ETATS, telechargerCsv, TYPES_EMAIL, statutEmail, REMISES_PROBLEME };
+const ACTIONS_JOURNAL: Record<actionJournalType, string> = {
+    evenement_creation: 'Événement créé',
+    evenement_modification: 'Événement modifié',
+    evenement_suppression: 'Événement supprimé',
+    evenement_ouverture: 'Événement ouvert',
+    evenement_ouverture_autres_parcours: 'Ouvert aux autres parcours',
+    creneau_creation: 'Créneau ajouté',
+    creneau_modification: 'Créneau modifié',
+    creneau_suppression: 'Créneau supprimé',
+    inscription_etudiant: 'Inscription (étudiant)',
+    inscription_prof: 'Inscription (prof)',
+    inscription_office: "Inscription d'office",
+    desinscription_prof: 'Désinscription (prof)',
+    bonus_annules: 'Bonus annulés (blocage)',
+    pointage: 'Pointage',
+    alerte_activation: 'Alerte activée',
+    alerte_retrait: 'Alerte retirée',
+    alerte_desabonnement: 'Alerte retirée (lien e-mail)',
+    alerte_retrait_prof: 'Alerte retirée (prof)',
+    etudiant_creation: 'Étudiant créé',
+    etudiant_import: 'Import CSV',
+    etudiant_modification: 'Étudiant modifié',
+    etudiant_suppression: 'Étudiant supprimé',
+    parcours_creation: 'Parcours créé',
+    parcours_modification: 'Parcours modifié',
+    parcours_suppression: 'Parcours supprimé',
+};
+
+export { STATUTS, labelStatut, ETATS, telechargerCsv, TYPES_EMAIL, statutEmail, REMISES_PROBLEME, ACTIONS_JOURNAL };

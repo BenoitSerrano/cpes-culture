@@ -4,6 +4,7 @@ import type {
   apercuImportType,
   apercuOuvertureType,
   emailAdminType,
+  journalType,
   emailCompletType,
   etudiantAdminType,
   etudiantDtoType,
@@ -142,6 +143,7 @@ const api = {
 
   // Admin : e-mails envoyés aux étudiants
   getEmails: () => call<emailAdminType[]>("admin/emails"),
+  getJournal: () => call<journalType[]>("admin/journal"),
   getEmail: (id: string) => call<emailCompletType>(`admin/emails/${id}`),
 
   // Admin : événements

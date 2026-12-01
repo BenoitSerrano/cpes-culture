@@ -36,7 +36,8 @@ const colonnesTri = {
     statut: (e: emailAdminType) => statutEmail(e).label,
 };
 
-// Tous les e-mails envoyés aux étudiants depuis la plateforme (hors codes de connexion).
+// Onglet E-mails de la page Debug : tous les e-mails envoyés aux étudiants depuis la plateforme
+// (hors codes de connexion).
 function Emails() {
     const emails = useQuery({
         queryKey: ['admin', 'emails'],
@@ -67,7 +68,6 @@ function Emails() {
 
     return (
         <Stack spacing={3}>
-            <Typography variant="h1">E-mails</Typography>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                 <TextField
                     label="Rechercher un étudiant"

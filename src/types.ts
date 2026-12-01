@@ -215,6 +215,52 @@ type emailAdminType = emailType & {
 
 type emailCompletType = emailAdminType & { texte: string; html: string };
 
+// Journal des actions (page Debug).
+type actionJournalType =
+  | "evenement_creation"
+  | "evenement_modification"
+  | "evenement_suppression"
+  | "evenement_ouverture"
+  | "evenement_ouverture_autres_parcours"
+  | "creneau_creation"
+  | "creneau_modification"
+  | "creneau_suppression"
+  | "inscription_etudiant"
+  | "inscription_prof"
+  | "inscription_office"
+  | "desinscription_prof"
+  | "bonus_annules"
+  | "pointage"
+  | "alerte_activation"
+  | "alerte_retrait"
+  | "alerte_desabonnement"
+  | "alerte_retrait_prof"
+  | "etudiant_creation"
+  | "etudiant_import"
+  | "etudiant_modification"
+  | "etudiant_suppression"
+  | "parcours_creation"
+  | "parcours_modification"
+  | "parcours_suppression";
+
+type journalType = {
+  id: string;
+  action: actionJournalType;
+  acteurType: "admin" | "etudiant" | "systeme";
+  acteurId: string | null;
+  acteurEmail: string | null;
+  acteurNom: string | null;
+  evenementId: string | null;
+  sortieId: string | null;
+  etudiantId: string | null;
+  // Noms recopiés au moment de l'action (lisibles après suppression) et détail propre à l'action.
+  details: Record<string, unknown>;
+  createdAt: string;
+  evenementExiste: boolean;
+  sortieExiste: boolean;
+  etudiantExiste: boolean;
+};
+
 // Confirmation d'une ouverture : destinataires de l'e-mail et modèle générique (sans prénom ni
 // ligne personnalisée). apercu null : plus de date à venir, aucun e-mail ne partira.
 type apercuOuvertureType = {
@@ -380,6 +426,8 @@ export type {
   emailType,
   emailAdminType,
   emailCompletType,
+  actionJournalType,
+  journalType,
   statutPresenceType,
   raisonRefusType,
   etudiantType,

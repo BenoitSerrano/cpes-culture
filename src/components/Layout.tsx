@@ -1,7 +1,7 @@
-import { AppBar, Box, Button, Container, Toolbar, Typography } from '@mui/material';
+import { AppBar, Box, Button, Container, Link, Toolbar, Typography } from '@mui/material';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link as RouterLink, NavLink } from 'react-router-dom';
 import { tokenStorage } from '../lib/storage';
 
 function Layout(props: {
@@ -9,6 +9,8 @@ function Layout(props: {
     large?: boolean;
     // Nom de l'étudiant quand le prof voit l'application à sa place.
     impersonation?: string;
+    // Lien discret vers la page Debug, en bas de page (prof).
+    lienDebug?: boolean;
     children: ReactNode;
 }) {
     // Rechargement complet : vide le cache et relit la session.
@@ -34,7 +36,13 @@ function Layout(props: {
                         <Typography variant="body2" sx={{ flexGrow: 1 }}>
                             Vous voyez l'application comme <strong>{props.impersonation}</strong> (lecture seule).
                         </Typography>
-                        <Button size="small" variant="contained" color="inherit" sx={{ color: 'primary.main' }} onClick={revenirAdmin}>
+                        <Button
+                            size="small"
+                            variant="contained"
+                            color="inherit"
+                            sx={{ color: 'primary.main' }}
+                            onClick={revenirAdmin}
+                        >
                             Revenir à la vue admin
                         </Button>
                     </Container>
@@ -70,6 +78,19 @@ function Layout(props: {
             <Container maxWidth={props.large ? 'lg' : 'md'} sx={{ py: 4 }}>
                 {props.children}
             </Container>
+            {props.lienDebug && (
+                <Container maxWidth={props.large ? 'lg' : 'md'} sx={{ pb: 3, textAlign: 'right' }}>
+                    <Link
+                        component={RouterLink}
+                        to="/admin/debug"
+                        variant="caption"
+                        color="text.disabled"
+                        underline="hover"
+                    >
+                        Debug
+                    </Link>
+                </Container>
+            )}
         </Box>
     );
 }
