@@ -3,6 +3,7 @@ import { tokenStorage } from "./storage";
 import type {
   apercuImportType,
   apercuOuvertureType,
+  apercuRelanceType,
   emailAdminType,
   journalType,
   emailCompletType,
@@ -158,6 +159,11 @@ const api = {
   updateEvenement: (id: string, dto: Partial<evenementDtoType>) =>
     call<evenementType>(`admin/evenements/${id}`, "PATCH", dto),
   deleteEvenement: (id: string) => call(`admin/evenements/${id}`, "DELETE"),
+  getApercuRelance: (id: string) =>
+    call<apercuRelanceType>(`admin/evenements/${id}/apercu-relance`),
+  // Relance « choix de créneau » : e-mails envoyés en arrière-plan.
+  relancer: (id: string) =>
+    call<{ nbEmails: number }>(`admin/evenements/${id}/relance`, "POST"),
   getApercuOuverture: (id: string, cible: "parcours" | "autres") =>
     call<apercuOuvertureType>(
       `admin/evenements/${id}/apercu-ouverture?cible=${cible}`,

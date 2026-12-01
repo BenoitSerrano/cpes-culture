@@ -183,6 +183,7 @@ type typeEmailType =
   | "place_disponible"
   | "inscription_office"
   | "changement_creneau"
+  | "relance_choix_creneau"
   | "ouverture_parcours"
   | "ouverture_autres_parcours"
   | "ouverture_bonus";
@@ -232,6 +233,7 @@ type actionJournalType =
   | "inscription_prof"
   | "inscription_office"
   | "changement_creneau"
+  | "relance_choix_creneau"
   | "desinscription_prof"
   | "bonus_annules"
   | "pointage"
@@ -338,6 +340,24 @@ type evenementDetailType = evenementType & {
     nbInscrits: number;
     manquants: { id: string; nom: string; prenom: string; email: string }[];
   } | null;
+  // Relance « choix de créneau » (événement de parcours) ; null pour une sortie bonus.
+  relance: relanceType | null;
+};
+
+type relanceType = {
+  possible: boolean;
+  raisonMessage: string | null;
+  nbDestinataires: number;
+  derniere: { date: string; nbEtudiants: number } | null;
+};
+
+type apercuRelanceType = {
+  liste: string;
+  possible: boolean;
+  raisonMessage: string | null;
+  destinataires: { id: string; prenom: string; nom: string }[];
+  nbCotisationNonPayee: number;
+  apercu: { objet: string; html: string };
 };
 
 // Étudiant proposé au prof ; raisonMessage = pourquoi il ne peut pas être choisi.
@@ -424,6 +444,8 @@ type apercuImportType = {
 
 export type {
   apercuOuvertureType,
+  apercuRelanceType,
+  relanceType,
   typeEmailType,
   statutEmailType,
   remiseEmailType,

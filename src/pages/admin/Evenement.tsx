@@ -27,6 +27,7 @@ import { Chargement } from "../../components/Chargement";
 import { Confirmation } from "../../components/Confirmation";
 import { Erreur } from "../../components/Erreur";
 import { Infos, Lieu } from "../../components/Lieu";
+import { Relance } from "../../components/Relance";
 import { RendezVous } from "../../components/RendezVous";
 import { api, evenementDtoType, sortieDtoType } from "../../lib/api";
 import { formatDateCourte, formatDateHeure } from "../../lib/format";
@@ -152,6 +153,9 @@ function Evenement() {
   ]
     .filter(Boolean)
     .join(" ");
+  // Relance « choix de créneau » : événement de parcours ouvert à plusieurs créneaux.
+  const afficherRelance =
+    !e.bonus && e.dateOuverture !== null && e.sorties.length >= 2;
   // Possible même pour un événement passé (inscriptions a posteriori par le prof).
   const peutOuvrirAutres =
     !e.bonus && e.dateOuverture !== null && e.ouvertAutresParcoursLe === null;
@@ -275,19 +279,42 @@ function Evenement() {
                   ))}
                 </Typography>
               )}
-              {peutOuvrirAutres && (
-                <Box>
+              <Stack
+                direction="row"
+                spacing={1.5}
+                alignItems="flex-start"
+                flexWrap="wrap"
+                useFlexGap
+              >
+                {peutOuvrirAutres && (
                   <Button
                     variant="contained"
                     onClick={() => setOuverture("autres")}
                   >
                     Ouvrir aux autres parcours
                   </Button>
-                </Box>
-              )}
+                )}
+                {afficherRelance && e.relance && (
+                  <Relance evenementId={evenementId} relance={e.relance} />
+                )}
+              </Stack>
             </Stack>
           </Paper>
         )}
+
+      {afficherRelance && e.relance && e.ouvertAutresParcoursLe !== null && (
+        <Paper sx={{ p: 3 }}>
+          <Stack spacing={2}>
+            <Typography variant="h3">Relance des étudiants du parcours</Typography>
+            <Typography variant="body2" color="text.secondary">
+              {e.relance.nbDestinataires > 0
+                ? `${e.relance.nbDestinataires} étudiant(s) du parcours ${e.parcoursNom} (cotisation réglée ou non) ne sont inscrits à aucun créneau.`
+                : `Tous les étudiants du parcours ${e.parcoursNom} sont inscrits à un créneau.`}
+            </Typography>
+            <Relance evenementId={evenementId} relance={e.relance} />
+          </Stack>
+        </Paper>
+      )}
 
       <Box
         sx={{
