@@ -1,4 +1,5 @@
-import { AppBar, Box, Button, Container, Link, Toolbar, Typography } from '@mui/material';
+import { AppBar, Box, Button, Container, IconButton, Toolbar, Tooltip, Typography } from '@mui/material';
+import BugReportOutlinedIcon from '@mui/icons-material/BugReportOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { ReactNode } from 'react';
 import { Link as RouterLink, NavLink } from 'react-router-dom';
@@ -9,7 +10,7 @@ function Layout(props: {
     large?: boolean;
     // Nom de l'étudiant quand le prof voit l'application à sa place.
     impersonation?: string;
-    // Lien discret vers la page Debug, en bas de page (prof).
+    // Icône discrète vers la page Debug, à côté de « Se déconnecter » (prof).
     lienDebug?: boolean;
     children: ReactNode;
 }) {
@@ -69,6 +70,19 @@ function Layout(props: {
                                 </Button>
                             ))}
                         </Box>
+                        {props.lienDebug && (
+                            <Tooltip title="Debug">
+                                <IconButton
+                                    component={RouterLink}
+                                    to="/admin/debug"
+                                    aria-label="Debug"
+                                    size="small"
+                                    sx={{ color: 'text.disabled' }}
+                                >
+                                    <BugReportOutlinedIcon fontSize="small" />
+                                </IconButton>
+                            </Tooltip>
+                        )}
                         <Button color="inherit" onClick={seDeconnecter} sx={{ color: 'text.secondary' }}>
                             Se déconnecter
                         </Button>
@@ -78,19 +92,6 @@ function Layout(props: {
             <Container maxWidth={props.large ? 'lg' : 'md'} sx={{ py: 4 }}>
                 {props.children}
             </Container>
-            {props.lienDebug && (
-                <Container maxWidth={props.large ? 'lg' : 'md'} sx={{ pb: 3, textAlign: 'right' }}>
-                    <Link
-                        component={RouterLink}
-                        to="/admin/debug"
-                        variant="caption"
-                        color="text.disabled"
-                        underline="hover"
-                    >
-                        Debug
-                    </Link>
-                </Container>
-            )}
         </Box>
     );
 }
