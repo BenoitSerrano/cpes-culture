@@ -93,6 +93,8 @@ type sortieEtudiantType = {
   statut: statutPresenceType | null;
   raison: raisonRefusType | null;
   raisonMessage: string | null;
+  // Autre créneau d'un événement où l'étudiant est inscrit : changement possible ou non.
+  changement: { possible: boolean; raisonMessage: string | null } | null;
   // Alerte de place disponible : null si la date n'est pas complète et sans alerte active.
   alerte: {
     active: boolean;
@@ -180,6 +182,7 @@ type typeEmailType =
   | "promotion"
   | "place_disponible"
   | "inscription_office"
+  | "changement_creneau"
   | "ouverture_parcours"
   | "ouverture_autres_parcours"
   | "ouverture_bonus";
@@ -228,6 +231,7 @@ type actionJournalType =
   | "inscription_etudiant"
   | "inscription_prof"
   | "inscription_office"
+  | "changement_creneau"
   | "desinscription_prof"
   | "bonus_annules"
   | "pointage"

@@ -107,6 +107,9 @@ const api = {
   getMesSorties: () => call<pageSortiesType>("moi/sorties"),
   sInscrire: (sortieId: string) =>
     call<{ ok: true }>(`moi/sorties/${sortieId}/inscription`, "POST"),
+  // Passer sur ce créneau depuis un autre créneau du même événement.
+  changerCreneau: (sortieId: string) =>
+    call<{ ok: true }>(`moi/sorties/${sortieId}/changement`, "POST"),
   activerAlerte: (sortieId: string) =>
     call<{ ok: true }>(`moi/sorties/${sortieId}/liste-attente`, "POST"),
   desactiverAlerte: (sortieId: string) =>

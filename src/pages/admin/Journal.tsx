@@ -113,6 +113,11 @@ function resume(entree: journalType): string {
             return liste(d.forceAvecManquants).length > 0
                 ? `Ouvert malgré ${pluriel(liste(d.forceAvecManquants).length, 'étudiant')} du parcours non inscrit${liste(d.forceAvecManquants).length > 1 ? 's' : ''}`
                 : '';
+        case 'changement_creneau': {
+            const ancien = texte((d.ancien as { debut?: string } | undefined)?.debut);
+            const debut = texte(d.debut);
+            return ancien && debut ? `${formatDateCourte(ancien)} → ${formatDateCourte(debut)}` : '';
+        }
         case 'creneau_creation':
             return `${formaterValeur(d.places)} places`;
         case 'parcours_creation':

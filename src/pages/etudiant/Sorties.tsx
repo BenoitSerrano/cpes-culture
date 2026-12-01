@@ -40,7 +40,9 @@ type etudiantMeType = Extract<meType, { role: "etudiant" }>;
 type cibleType = {
   evenement: evenementEtudiantType;
   sortie: sortieEtudiantType;
-  mode: "inscription" | "alerte";
+  mode: "inscription" | "alerte" | "changement";
+  // Créneau où l'étudiant est inscrit : changement de créneau, ou alerte pour en changer.
+  depuis?: sortieEtudiantType;
 };
 
 // Places restantes rafraîchies en continu.
@@ -80,7 +82,14 @@ function Sorties({ me }: { me: etudiantMeType }) {
           key={evenement.id}
           evenement={evenement}
           compense={evenement.horsParcours && me.etudiant.bonus.bloque}
-          onAction={(sortie, mode) => setCible({ evenement, sortie, mode })}
+          onAction={(sortie, mode) =>
+            setCible({
+              evenement,
+              sortie,
+              mode,
+              depuis: evenement.sorties.find((s) => s.inscrit),
+            })
+          }
           onQuitter={(sortie) =>
             setAQuitter({ evenement, sortie, mode: "alerte" })
           }
@@ -157,15 +166,27 @@ function Sorties({ me }: { me: etudiantMeType }) {
 
 // Confirmation puis écran de succès, pour une inscription ou une alerte de place disponible.
 function DialogInscription(props: { cible: cibleType; onFermer: () => void }) {
-  const { evenement, sortie, mode } = props.cible;
+  const { evenement, sortie, mode, depuis } = props.cible;
   const [reussi, setReussi] = useState(false);
   const action = useAction(
     () =>
       mode === "inscription"
         ? api.sInscrire(sortie.id)
-        : api.activerAlerte(sortie.id),
+        : mode === "changement"
+          ? api.changerCreneau(sortie.id)
+          : api.activerAlerte(sortie.id),
     { onSuccess: () => setReussi(true) },
   );
+  const titres = {
+    inscription: "Confirmer l'inscription ?",
+    changement: "Changer de créneau ?",
+    alerte: "Être prévenu si une place se libère ?",
+  };
+  const boutons = {
+    inscription: "Je m'inscris",
+    changement: "Changer de créneau",
+    alerte: "Rejoindre la liste",
+  };
 
   const details = (
     <Box>
@@ -189,7 +210,7 @@ function DialogInscription(props: { cible: cibleType; onFermer: () => void }) {
       <Dialog open onClose={props.onFermer} maxWidth="xs" fullWidth>
         <DialogContent>
           <Stack spacing={2} alignItems="center" textAlign="center" sx={{ pt: 2 }}>
-            {mode === "inscription" ? (
+            {mode !== "alerte" ? (
               <CheckCircleIcon sx={{ fontSize: 64, color: "#16A34A" }} />
             ) : (
               <NotificationsActiveIcon sx={{ fontSize: 64, color: "#CA8A04" }} />
@@ -197,13 +218,21 @@ function DialogInscription(props: { cible: cibleType; onFermer: () => void }) {
             <Typography variant="h2">
               {mode === "inscription"
                 ? "Vous êtes inscrit !"
-                : "Alerte activée"}
+                : mode === "changement"
+                  ? "Créneau changé !"
+                  : "Alerte activée"}
             </Typography>
             {details}
             {mode === "alerte" && (
               <Typography variant="body2" color="text.secondary">
-                Vous recevrez un e-mail si une place se libère. Vous ne serez pas
-                inscrit automatiquement : premier arrivé, premier servi.
+                {depuis
+                  ? "Vous recevrez un e-mail si une place se libère. Vous ne changerez pas de créneau automatiquement : premier arrivé, premier servi. Vous gardez votre créneau actuel en attendant."
+                  : "Vous recevrez un e-mail si une place se libère. Vous ne serez pas inscrit automatiquement : premier arrivé, premier servi."}
+              </Typography>
+            )}
+            {mode === "changement" && (
+              <Typography variant="body2" color="text.secondary">
+                Vous recevrez un e-mail de confirmation.
               </Typography>
             )}
           </Stack>
@@ -219,15 +248,17 @@ function DialogInscription(props: { cible: cibleType; onFermer: () => void }) {
 
   return (
     <Dialog open onClose={props.onFermer} maxWidth="xs" fullWidth>
-      <DialogTitle>
-        {mode === "inscription"
-          ? "Confirmer l'inscription ?"
-          : "Être prévenu si une place se libère ?"}
-      </DialogTitle>
+      <DialogTitle>{titres[mode]}</DialogTitle>
       <DialogContent>
         <Stack spacing={2}>
           {details}
-          {mode === "inscription" ? (
+          {mode === "changement" ? (
+            <Alert severity="info">
+              Passer du {depuis ? formatDateHeure(depuis.debut) : "créneau actuel"}{" "}
+              au {formatDateHeure(sortie.debut)} ? Votre place actuelle sera
+              libérée et proposée à d'autres étudiants.
+            </Alert>
+          ) : mode === "inscription" ? (
             <Alert severity="warning">
               Êtes-vous sûr ? Vous ne pourrez pas vous désinscrire vous-même. Une
               absence sans justificatif vous fermera les sorties bonus, et
@@ -235,8 +266,9 @@ function DialogInscription(props: { cible: cibleType; onFermer: () => void }) {
             </Alert>
           ) : (
             <Alert severity="info">
-              Ce créneau est complet. Si une place se libère, vous recevrez un
-              e-mail et pourrez vous inscrire : premier arrivé, premier servi.
+              {depuis
+                ? "Ce créneau est complet. Si une place se libère, vous recevrez un e-mail et pourrez changer de créneau : premier arrivé, premier servi. Vous gardez votre créneau actuel en attendant."
+                : "Ce créneau est complet. Si une place se libère, vous recevrez un e-mail et pourrez vous inscrire : premier arrivé, premier servi."}
             </Alert>
           )}
         </Stack>
@@ -250,7 +282,7 @@ function DialogInscription(props: { cible: cibleType; onFermer: () => void }) {
           disabled={action.isPending}
           onClick={() => action.mutate(undefined)}
         >
-          {mode === "inscription" ? "Je m'inscris" : "Rejoindre la liste"}
+          {boutons[mode]}
         </Button>
       </DialogActions>
     </Dialog>
@@ -384,6 +416,40 @@ function LigneSortie(props: {
       <StatutChip statut={sortie.statut} />
     ) : (
       <Chip label="Inscrit" color="success" />
+    );
+  } else if (sortie.changement) {
+    // Autre créneau d'un événement où l'étudiant est inscrit.
+    const changement = sortie.changement;
+    action = alerte?.active ? (
+      <Box sx={{ textAlign: { sm: "right" } }}>
+        <Precision>Complet</Precision>
+        {alerteActive}
+      </Box>
+    ) : alerte ? (
+      <Box sx={{ textAlign: { sm: "right" }, maxWidth: { sm: 280 } }}>
+        <Button
+          variant="outlined"
+          startIcon={<NotificationsActiveIcon />}
+          disabled={!alerte.peutActiver || LECTURE_SEULE}
+          onClick={() => props.onAction("alerte")}
+        >
+          Me prévenir si une place se libère
+        </Button>
+        <Precision>{alerte.raisonMessage ?? "Complet"}</Precision>
+      </Box>
+    ) : (
+      <Box sx={{ textAlign: { sm: "right" }, maxWidth: { sm: 280 } }}>
+        <Button
+          variant="outlined"
+          disabled={!changement.possible || LECTURE_SEULE}
+          onClick={() => props.onAction("changement")}
+        >
+          Changer de créneau
+        </Button>
+        {changement.raisonMessage && (
+          <Precision>{changement.raisonMessage}</Precision>
+        )}
+      </Box>
     );
   } else if (alerte?.active && sortie.raison === "complet") {
     action = (
