@@ -27,7 +27,7 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import CheckIcon from '@mui/icons-material/Check';
-import MailOutlineIcon from '@mui/icons-material/MailOutline';
+import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
 import PersonAddOutlinedIcon from '@mui/icons-material/PersonAddOutlined';
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined';
 import CloseIcon from '@mui/icons-material/Close';
@@ -41,7 +41,7 @@ import { BadgeBonusBloque } from '../../components/SituationBonus';
 import { Confirmation } from '../../components/Confirmation';
 import { Erreur } from '../../components/Erreur';
 import { api } from '../../lib/api';
-import { urlGmailCollectif } from '../../lib/gmail';
+import { useNotify } from '../../lib/notify';
 import { useTri } from '../../lib/tri';
 import { formatJour, getAujourdhui } from '../../lib/format';
 import { useAction } from '../../lib/useAction';
@@ -82,7 +82,7 @@ function Etudiants() {
     const [importOuvert, setImportOuvert] = useState(false);
     const [menuAjout, setMenuAjout] = useState<HTMLElement | null>(null);
     const [menuEmail, setMenuEmail] = useState<HTMLElement | null>(null);
-    const me = useQuery({ queryKey: ['me'], queryFn: api.getMe });
+    const notify = useNotify();
     const [cotisationAChanger, setCotisationAChanger] = useState<etudiantAdminType>();
 
     const creer = useAction((dto: etudiantDtoType) => api.createEtudiant(dto), {
@@ -133,12 +133,12 @@ function Etudiants() {
                 <Stack direction="row" spacing={1} alignItems="center">
                     <Button
                         variant="outlined"
-                        startIcon={<MailOutlineIcon />}
+                        startIcon={<ContentCopyOutlinedIcon />}
                         aria-haspopup="menu"
                         disabled={!etudiants.data}
                         onClick={(event) => setMenuEmail(event.currentTarget)}
                     >
-                        Envoyer un e-mail collectif
+                        Copier les adresses e-mail
                     </Button>
                     <Menu
                         anchorEl={menuEmail}
@@ -158,18 +158,18 @@ function Etudiants() {
                                 <MenuItem
                                     key={option.cle}
                                     disabled={adresses.length === 0}
-                                    onClick={() => {
+                                    onClick={async () => {
                                         setMenuEmail(null);
-                                        // Gmail dans un nouvel onglet, étudiants en Cci.
-                                        window.open(
-                                            urlGmailCollectif({
-                                                cci: adresses,
-                                                objet: 'Programme culturel : ',
-                                                compte: me.data?.email,
-                                            }),
-                                            '_blank',
-                                            'noopener',
-                                        );
+                                        // Adresses séparées par des virgules, à coller dans le champ Cci de
+                                        // n'importe quelle messagerie.
+                                        try {
+                                            await navigator.clipboard.writeText(adresses.join(', '));
+                                            notify(
+                                                `${adresses.length} adresse${adresses.length > 1 ? 's' : ''} e-mail copiée${adresses.length > 1 ? 's' : ''} (${option.libelle}). Collez-les dans le champ Cci de votre messagerie.`,
+                                            );
+                                        } catch {
+                                            notify('Impossible de copier les adresses dans le presse-papier.', 'error');
+                                        }
                                     }}
                                 >
                                     {option.libelle} ({adresses.length})
