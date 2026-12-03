@@ -17,7 +17,7 @@ function AccueilAdmin() {
             {aPointer.isPending && <Chargement />}
             {aPointer.isError && <Erreur error={aPointer.error} />}
             {aPointer.data?.length === 0 && (
-                <Typography color="text.secondary">Tous les créneaux passés sont pointés.</Typography>
+                <Typography color="text.secondary">Tous les créneaux sont pointés.</Typography>
             )}
             {!!aPointer.data?.length && (
                 <Paper>
