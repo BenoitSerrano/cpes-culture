@@ -30,7 +30,7 @@ import { RendezVous } from '../../components/RendezVous';
 import { api } from '../../lib/api';
 import { getErrorMessage } from '../../lib/errors';
 import { formatDateCourte, formatDateHeure } from '../../lib/format';
-import { detailPlacesPrises, telechargerCsv } from '../../lib/labels';
+import { detailPlacesPrises, labelStatut, telechargerCsv } from '../../lib/labels';
 import { useNotify } from '../../lib/notify';
 import { useTri } from '../../lib/tri';
 import { useAction } from '../../lib/useAction';
@@ -52,6 +52,8 @@ function Sortie() {
     const notify = useNotify();
     const sortie = useQuery({ queryKey: ['admin', 'sortie', sortieId], queryFn: () => api.getSortie(sortieId) });
     const [aDesinscrire, setADesinscrire] = useState<inscritType>();
+    // Absence (ABJ, ABI) à confirmer avant d'être enregistrée.
+    const [absence, setAbsence] = useState<{ inscrit: inscritType; statut: statutPresenceType }>();
 
     const pointer = useActionConfirmee(
         ({ etudiantId, statut }: { etudiantId: string; statut: statutPresenceType | null }, confirme) =>
@@ -195,7 +197,11 @@ function Sortie() {
                                             nom={`${inscrit.prenom} ${inscrit.nom}`}
                                             disabled={pointer.isPending}
                                             presenceDesactivee={!s.pointable}
-                                            onChange={(statut) => pointer.mutate({ etudiantId: inscrit.id, statut })}
+                                            onChange={(statut) =>
+                                                statut === 'absent_avec_justificatif' || statut === 'absent_sans_justificatif'
+                                                    ? setAbsence({ inscrit, statut })
+                                                    : pointer.mutate({ etudiantId: inscrit.id, statut })
+                                            }
                                         />
                                     </TableCell>
                                     <TableCell align="right">
@@ -304,6 +310,33 @@ function Sortie() {
                 <Typography>
                     {aDesinscrire?.prenom} {aDesinscrire?.nom} sera retiré de ce créneau et sa place libérée.
                 </Typography>
+            </Confirmation>
+            <Confirmation
+                ouvert={!!absence}
+                titre={`${absence ? labelStatut(absence.statut) : ''} ?`}
+                libelle="Confirmer"
+                danger={absence?.statut === 'absent_sans_justificatif'}
+                enCours={pointer.isPending}
+                onAnnuler={() => setAbsence(undefined)}
+                onConfirmer={() => {
+                    if (!absence) return;
+                    pointer.mutate({ etudiantId: absence.inscrit.id, statut: absence.statut });
+                    setAbsence(undefined);
+                }}
+            >
+                <Typography>
+                    Noter{' '}
+                    <strong>
+                        {absence?.inscrit.prenom} {absence?.inscrit.nom}
+                    </strong>{' '}
+                    « {absence ? labelStatut(absence.statut) : ''} » pour ce créneau ?
+                </Typography>
+                {absence?.statut === 'absent_sans_justificatif' && (
+                    <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                        Une absence sans justificatif bloque l'accès aux sorties bonus tant qu'elle
+                        n'est pas compensée.
+                    </Typography>
+                )}
             </Confirmation>
             {pointer.dialogue}
             {desinscrire.dialogue}
