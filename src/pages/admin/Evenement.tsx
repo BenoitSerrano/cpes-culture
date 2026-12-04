@@ -18,9 +18,11 @@ import {
 } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import EventBusyOutlinedIcon from "@mui/icons-material/EventBusyOutlined";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { AbsenceJustifiee } from "../../components/AbsenceJustifiee";
 import { ApercuOuverture } from "../../components/ApercuOuverture";
 import { BadgeBonus, BadgeParcours } from "../../components/BadgeParcours";
 import { Chargement } from "../../components/Chargement";
@@ -51,6 +53,8 @@ function Evenement() {
   const [edition, setEdition] = useState(false);
   const [suppression, setSuppression] = useState(false);
   const [ouverture, setOuverture] = useState<"parcours" | "autres">();
+  // Absence justifiée à noter : null = fenêtre fermée ; "" = sans étudiant présélectionné.
+  const [absence, setAbsence] = useState<string | null>(null);
   // Même requête (même cache) que l'aperçu affiché dans la confirmation : le bouton dit si des
   // e-mails partiront.
   const apercuOuverture = useQuery({
@@ -275,6 +279,16 @@ function Evenement() {
                       <Link to={`/admin/etudiants/${m.id}`}>
                         {m.prenom} {m.nom}
                       </Link>
+                      <Tooltip title="Noter une absence justifiée">
+                        <IconButton
+                          size="small"
+                          aria-label={`Noter une absence justifiée pour ${m.prenom} ${m.nom}`}
+                          onClick={() => setAbsence(m.id)}
+                          sx={{ p: 0.25, ml: 0.25 }}
+                        >
+                          <EventBusyOutlinedIcon sx={{ fontSize: 16 }} />
+                        </IconButton>
+                      </Tooltip>
                     </span>
                   ))}
                 </Typography>
@@ -324,9 +338,21 @@ function Evenement() {
         }}
       >
         <Typography variant="h2">Créneaux</Typography>
-        <Button variant="outlined" onClick={() => setSortieEditee("nouvelle")}>
-          Ajouter un créneau
-        </Button>
+        <Stack direction="row" spacing={1}>
+          {!e.bonus && e.sorties.length > 0 && e.nonInscrits.length > 0 && (
+            <Button
+              variant="outlined"
+              color="inherit"
+              startIcon={<EventBusyOutlinedIcon />}
+              onClick={() => setAbsence("")}
+            >
+              Noter une absence justifiée
+            </Button>
+          )}
+          <Button variant="outlined" onClick={() => setSortieEditee("nouvelle")}>
+            Ajouter un créneau
+          </Button>
+        </Stack>
       </Box>
       {e.sorties.length === 0 ? (
         <Typography color="text.secondary">Aucun créneau.</Typography>
@@ -453,6 +479,14 @@ function Evenement() {
         />
       )}
 
+      {absence !== null && (
+        <AbsenceJustifiee
+          sorties={e.sorties}
+          nonInscrits={e.nonInscrits}
+          etudiantId={absence || undefined}
+          onFermer={() => setAbsence(null)}
+        />
+      )}
       <Confirmation
         ouvert={!!ouverture}
         titre={

@@ -342,6 +342,8 @@ type evenementDetailType = evenementType & {
   } | null;
   // Relance « choix de créneau » (événement de parcours) ; null pour une sortie bonus.
   relance: relanceType | null;
+  // Étudiants du parcours inscrits à aucun créneau, cotisation réglée ou non.
+  nonInscrits: { id: string; prenom: string; nom: string; cotisationPayee: boolean }[];
 };
 
 type relanceType = {

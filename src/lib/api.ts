@@ -161,6 +161,12 @@ const api = {
   deleteEvenement: (id: string) => call(`admin/evenements/${id}`, "DELETE"),
   getApercuRelance: (id: string) =>
     call<apercuRelanceType>(`admin/evenements/${id}/apercu-relance`),
+  // Absence justifiée notée à l'avance : inscription directement en ABJ.
+  noterAbsenceJustifiee: (sortieId: string, etudiantId: string) =>
+    call<{ ok: true }>(
+      `admin/sorties/${sortieId}/absences-justifiees/${etudiantId}`,
+      "POST",
+    ),
   // Relance « choix de créneau » : e-mails envoyés en arrière-plan.
   relancer: (id: string) =>
     call<{ nbEmails: number }>(`admin/evenements/${id}/relance`, "POST"),
