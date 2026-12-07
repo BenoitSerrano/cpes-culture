@@ -22,6 +22,7 @@ import { Link, useParams } from 'react-router-dom';
 import { BadgeParcours } from '../../components/BadgeParcours';
 import { ChampEtudiant } from '../../components/ChampEtudiant';
 import { Chargement } from '../../components/Chargement';
+import { Billet } from '../../components/Billet';
 import { BoutonsPointage } from '../../components/BoutonsPointage';
 import { Confirmation } from '../../components/Confirmation';
 import { Erreur } from '../../components/Erreur';
@@ -108,6 +109,11 @@ function Sortie() {
     if (sortie.isError) return <Erreur error={sortie.error} />;
     const s = sortie.data;
     const nbAbsences = s.inscrits.length - s.placesPrises;
+    // Billets : seulement pour les inscrits non absents.
+    const estPresentOuNonPointe = (i: { statut: statutPresenceType | null }) =>
+        i.statut === null || i.statut === 'present';
+    const nbBilletsAttendus = s.inscrits.filter(estPresentOuNonPointe).length;
+    const nbBillets = s.inscrits.filter((i) => estPresentOuNonPointe(i) && i.billet).length;
 
     return (
         <Stack spacing={3}>
@@ -131,6 +137,7 @@ function Sortie() {
                             nbAbsences > 0 && new Date(s.debut) > new Date()
                                 ? `${s.placesPrises} / ${s.places} places prises ${detailPlacesPrises(s.inscrits.length, nbAbsences)}`
                                 : `${s.placesPrises} / ${s.places} places prises`,
+                            (nbBillets > 0 || nbBilletsAttendus > 0) && `Billets : ${nbBillets} / ${nbBilletsAttendus}`,
                         ]}
                     </Infos>
                 </Typography>
@@ -176,6 +183,7 @@ function Sortie() {
                                 {triInscrits.enTete('prenom', 'Prénom')}
                                 {triInscrits.enTete('parcours', 'Parcours')}
                                 {triInscrits.enTete('presence', 'Présence')}
+                                <TableCell>Billet</TableCell>
                                 <TableCell align="right" />
                             </TableRow>
                         </TableHead>
@@ -203,6 +211,16 @@ function Sortie() {
                                                     : pointer.mutate({ etudiantId: inscrit.id, statut })
                                             }
                                         />
+                                    </TableCell>
+                                    <TableCell>
+                                        {estPresentOuNonPointe(inscrit) && (
+                                            <Billet
+                                                sortieId={sortieId}
+                                                etudiantId={inscrit.id}
+                                                nom={`${inscrit.prenom} ${inscrit.nom}`}
+                                                billet={inscrit.billet}
+                                            />
+                                        )}
                                     </TableCell>
                                     <TableCell align="right">
                                         <Tooltip title="Désinscrire">

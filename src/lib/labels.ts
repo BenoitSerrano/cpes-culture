@@ -88,6 +88,8 @@ const ACTIONS_JOURNAL: Record<actionJournalType, string> = {
     inscription_office: "Inscription d'office",
     changement_creneau: 'Changement de créneau',
     relance_choix_creneau: 'Relance choix de créneau',
+    billet_ajout: 'Billet ajouté',
+    billet_suppression: 'Billet supprimé',
     desinscription_prof: 'Désinscription (prof)',
     bonus_annules: 'Bonus annulés (blocage)',
     pointage: 'Pointage',

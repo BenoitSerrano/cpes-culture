@@ -123,6 +123,8 @@ type evenementEtudiantType = typeEvenementType & {
   limiteInscription: string | null;
   sorties: (sortieEtudiantType & {
     annulation: "inscription" | "attente" | null;
+    // Billet d'entrée à télécharger (inscrit, non absent).
+    billetUrl: string | null;
   })[];
 };
 
@@ -234,6 +236,8 @@ type actionJournalType =
   | "inscription_office"
   | "changement_creneau"
   | "relance_choix_creneau"
+  | "billet_ajout"
+  | "billet_suppression"
   | "desinscription_prof"
   | "bonus_annules"
   | "pointage"
@@ -385,6 +389,8 @@ type sortieDetailType = sortieType & {
     parcoursNom: string;
     parcoursCouleur: string | null;
     statut: statutPresenceType | null;
+    // Billet d'entrée joint par le prof (lien public).
+    billet: { nom: string; url: string } | null;
   })[];
   candidats: candidatType[];
   // Alertes de place disponible, par date d'activation.

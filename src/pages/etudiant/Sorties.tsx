@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
+import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { BadgeEvenement, BadgeParcours } from "../../components/BadgeParcours";
@@ -412,10 +413,26 @@ function LigneSortie(props: {
     );
   } else if (sortie.inscrit) {
     // Absence déjà notée par le prof : son badge remplace « Inscrit ».
-    action = sortie.statut ? (
-      <StatutChip statut={sortie.statut} />
-    ) : (
-      <Chip label="Inscrit" color="success" />
+    action = (
+      <Stack spacing={1} alignItems={{ xs: "flex-start", sm: "flex-end" }}>
+        {sortie.statut ? (
+          <StatutChip statut={sortie.statut} />
+        ) : (
+          <Chip label="Inscrit" color="success" />
+        )}
+        {sortie.billetUrl && (
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<ConfirmationNumberOutlinedIcon />}
+            href={sortie.billetUrl}
+            target="_blank"
+            rel="noopener"
+          >
+            Télécharger mon billet
+          </Button>
+        )}
+      </Stack>
     );
   } else if (sortie.changement) {
     // Autre créneau d'un événement où l'étudiant est inscrit.

@@ -40,12 +40,14 @@ async function call<dataT>(
   const headers: Record<string, string> = { Accept: "application/json" };
   const token = tokenStorage.get();
   if (token) headers["Authorization"] = `Bearer ${token}`;
-  if (body) headers["Content-Type"] = "application/json";
+  // FormData (envoi de fichier) : le navigateur pose lui-même le Content-Type multipart.
+  const formulaire = body instanceof FormData;
+  if (body && !formulaire) headers["Content-Type"] = "application/json";
 
   const response = await fetch(`${BASE_URL}/${uri}`, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body: formulaire ? body : body ? JSON.stringify(body) : undefined,
   });
 
   if (response.status === 401 && token) {
@@ -161,6 +163,22 @@ const api = {
   deleteEvenement: (id: string) => call(`admin/evenements/${id}`, "DELETE"),
   getApercuRelance: (id: string) =>
     call<apercuRelanceType>(`admin/evenements/${id}/apercu-relance`),
+  // Billet d'entrée (PDF, 5 Mo max) : l'API attend aussi un champ « data » JSON.
+  deposerBillet: (sortieId: string, etudiantId: string, fichier: File) => {
+    const formulaire = new FormData();
+    formulaire.append("file", fichier);
+    formulaire.append("data", "{}");
+    return call<{ ok: true; url: string }>(
+      `admin/sorties/${sortieId}/inscriptions/${etudiantId}/billet`,
+      "POST",
+      formulaire,
+    );
+  },
+  supprimerBillet: (sortieId: string, etudiantId: string) =>
+    call<{ ok: true }>(
+      `admin/sorties/${sortieId}/inscriptions/${etudiantId}/billet`,
+      "DELETE",
+    ),
   // Absence justifiée notée à l'avance : inscription directement en ABJ.
   noterAbsenceJustifiee: (sortieId: string, etudiantId: string) =>
     call<{ ok: true }>(
